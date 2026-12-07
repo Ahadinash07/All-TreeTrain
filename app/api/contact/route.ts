@@ -15,7 +15,7 @@ function limited(ip: string) {
   const recent = (hits.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000)
   recent.push(now)
   hits.set(ip, recent)
-  return recent.length > 5
+  return recent.length > 10
 }
 
 export async function POST(request: NextRequest) {
@@ -41,9 +41,12 @@ export async function POST(request: NextRequest) {
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
     const attribution = sanitizeAttribution(body.attribution)
 
-    const apiKey = process.env.RESEND_API_KEY
+    const rawKey = (process.env.RESEND_API_KEY || '').trim()
+    const apiKey = rawKey && rawKey !== 're_xxxxxxxxxxxx' ? rawKey : ''
     // Recipients set in /admin take priority over the server setting.
-    const to = (await readRawContent()).leads.recipientEmails.trim() || process.env.LEAD_TO_EMAIL
+    const adminTo = await readRawContent().then((c) => c.leads.recipientEmails.trim()).catch(() => '')
+    const rawTo = adminTo || (process.env.LEAD_TO_EMAIL || '').trim()
+    const to = rawTo && rawTo !== 'you@example.com' ? rawTo : ''
     const from = process.env.LEAD_FROM_EMAIL || 'All Terrain Leads <onboarding@resend.dev>'
 
     let emailStatus: 'sent' | 'failed' | 'unconfigured' = 'unconfigured'
@@ -114,24 +117,30 @@ ${renderTable(adRows)}
     }
 
     // Always capture the lead in data/leads.json so no paid ad lead is lost even if email fails.
-    await addLead({
-      name,
-      phone,
-      email: validEmail ? email : '',
-      city,
-      service,
-      message,
-      emailStatus,
-      attribution,
-    })
+    let leadSaved = false
+    try {
+      await addLead({
+        name,
+        phone,
+        email: validEmail ? email : '',
+        city,
+        service,
+        message,
+        emailStatus,
+        attribution,
+      })
+      leadSaved = true
+    } catch (e) {
+      console.error('Lead JSON capture failed:', e)
+    }
 
+    if (emailStatus === 'sent' || leadSaved) {
+      return NextResponse.json({ success: true, emailStatus, captured: leadSaved })
+    }
     if (emailStatus === 'unconfigured') {
       return NextResponse.json({ error: 'Email service not configured' }, { status: 500 })
     }
-    if (emailStatus === 'failed') {
-      return NextResponse.json({ error: 'Could not send request' }, { status: 502 })
-    }
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ error: 'Could not send request' }, { status: 502 })
   } catch (error) {
     console.error('Contact form error:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
