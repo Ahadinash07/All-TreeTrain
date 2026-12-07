@@ -4,10 +4,6 @@ import { promises as fs } from 'fs'
 import os from 'os'
 import path from 'path'
 import { DATA_DIR } from './content'
-import { hasKv, kvGetList, kvPrependList, kvReplaceList } from './kv'
-
-const KV_LEADS_KEY = 'att:leads'
-const KV_EVENTS_KEY = 'att:events'
 
 const FALLBACK_DIR = path.join(os.tmpdir(), 'all-terrain-data')
 let activeDir = DATA_DIR
@@ -155,12 +151,6 @@ function pruneExpired<T extends { createdAt: string }>(items: T[], now = Date.no
 }
 
 export async function readLeads(): Promise<{ leads: Lead[]; prunedCount: number }> {
-  if (hasKv()) {
-    const raw = await kvGetList<Lead>(KV_LEADS_KEY)
-    const { kept, pruned } = pruneExpired(raw)
-    if (pruned > 0) await kvReplaceList(KV_LEADS_KEY, kept)
-    return { leads: kept, prunedCount: pruned }
-  }
   return withLock('leads', async () => {
     const raw = await readJsonArray<Lead>(LEADS_FILE)
     const { kept, pruned } = pruneExpired(raw)
@@ -175,10 +165,6 @@ export async function addLead(input: Omit<Lead, 'id' | 'createdAt'>): Promise<Le
     id: `lead_${Date.now()}_${randomBytes(4).toString('hex')}`,
     createdAt: new Date().toISOString(),
   }
-  if (hasKv()) {
-    await kvPrependList(KV_LEADS_KEY, lead, MAX_LEADS)
-    return lead
-  }
   return withLock('leads', async () => {
     const raw = await readJsonArray<Lead>(LEADS_FILE)
     const { kept } = pruneExpired(raw)
@@ -189,13 +175,6 @@ export async function addLead(input: Omit<Lead, 'id' | 'createdAt'>): Promise<Le
 }
 
 export async function deleteLead(id: string): Promise<Lead[]> {
-  if (hasKv()) {
-    const raw = await kvGetList<Lead>(KV_LEADS_KEY)
-    const { kept } = pruneExpired(raw)
-    const next = kept.filter((l) => l.id !== id)
-    await kvReplaceList(KV_LEADS_KEY, next)
-    return next
-  }
   return withLock('leads', async () => {
     const raw = await readJsonArray<Lead>(LEADS_FILE)
     const { kept } = pruneExpired(raw)
@@ -206,16 +185,6 @@ export async function deleteLead(id: string): Promise<Lead[]> {
 }
 
 export async function clearLeads(scope: 'all' | 'expired'): Promise<Lead[]> {
-  if (hasKv()) {
-    if (scope === 'all') {
-      await kvReplaceList(KV_LEADS_KEY, [])
-      return []
-    }
-    const raw = await kvGetList<Lead>(KV_LEADS_KEY)
-    const { kept } = pruneExpired(raw)
-    await kvReplaceList(KV_LEADS_KEY, kept)
-    return kept
-  }
   return withLock('leads', async () => {
     if (scope === 'all') {
       await writeJsonArray(LEADS_FILE, [])
@@ -229,12 +198,6 @@ export async function clearLeads(scope: 'all' | 'expired'): Promise<Lead[]> {
 }
 
 export async function readEvents(): Promise<{ events: TrackEvent[]; prunedCount: number }> {
-  if (hasKv()) {
-    const raw = await kvGetList<TrackEvent>(KV_EVENTS_KEY)
-    const { kept, pruned } = pruneExpired(raw)
-    if (pruned > 0) await kvReplaceList(KV_EVENTS_KEY, kept)
-    return { events: kept, prunedCount: pruned }
-  }
   return withLock('events', async () => {
     const raw = await readJsonArray<TrackEvent>(EVENTS_FILE)
     const { kept, pruned } = pruneExpired(raw)
@@ -249,10 +212,6 @@ export async function addEvent(input: Omit<TrackEvent, 'id' | 'createdAt'>): Pro
     id: `evt_${Date.now()}_${randomBytes(3).toString('hex')}`,
     createdAt: new Date().toISOString(),
   }
-  if (hasKv()) {
-    await kvPrependList(KV_EVENTS_KEY, event, MAX_EVENTS)
-    return
-  }
   return withLock('events', async () => {
     const raw = await readJsonArray<TrackEvent>(EVENTS_FILE)
     const { kept } = pruneExpired(raw)
@@ -262,16 +221,6 @@ export async function addEvent(input: Omit<TrackEvent, 'id' | 'createdAt'>): Pro
 }
 
 export async function clearEvents(scope: 'all' | 'expired'): Promise<TrackEvent[]> {
-  if (hasKv()) {
-    if (scope === 'all') {
-      await kvReplaceList(KV_EVENTS_KEY, [])
-      return []
-    }
-    const raw = await kvGetList<TrackEvent>(KV_EVENTS_KEY)
-    const { kept } = pruneExpired(raw)
-    await kvReplaceList(KV_EVENTS_KEY, kept)
-    return kept
-  }
   return withLock('events', async () => {
     if (scope === 'all') {
       await writeJsonArray(EVENTS_FILE, [])

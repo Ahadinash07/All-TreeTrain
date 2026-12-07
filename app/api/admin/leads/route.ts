@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { isLoggedIn, sameOrigin } from '@/lib/auth'
-import { hasKv, isEphemeralServerless } from '@/lib/kv'
 import {
   RETENTION_DAYS,
   clearEvents,
@@ -43,7 +42,6 @@ export async function GET(req: NextRequest) {
     leads,
     events,
     retentionDays: RETENTION_DAYS,
-    storageMode: hasKv() ? 'kv' : isEphemeralServerless() ? 'ephemeral' : 'disk',
     pruned: { leads: leadsPruned, events: eventsPruned },
   })
 }

@@ -49,12 +49,12 @@ function daysLeft(iso: string) {
 export default function LeadsPanel({
   leads,
   events,
-  storageMode,
+  isEphemeral,
   onChange,
 }: {
   leads: Lead[]
   events: TrackEvent[]
-  storageMode: 'kv' | 'ephemeral' | 'disk'
+  isEphemeral: boolean
   onChange: (nextLeads: Lead[], nextEvents: TrackEvent[]) => void
 }) {
   const [search, setSearch] = useState('')
@@ -200,10 +200,7 @@ export default function LeadsPanel({
         <div>
           <h2 className="text-lg font-black font-heading text-[#060E09]">Leads &amp; Ad Tracking</h2>
           <p className="text-xs text-gray-600 mt-0.5">
-            {storageMode === 'kv'
-              ? 'Stored in persistent Redis/KV storage.'
-              : 'Stored in JSON (`data/leads.json` & `data/events.json`).'}{' '}
-            Records older than {RETENTION_DAYS} days are automatically deleted.
+            Stored in JSON (`data/leads.json` &amp; `data/events.json`). Records older than {RETENTION_DAYS} days are automatically deleted.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -219,10 +216,9 @@ export default function LeadsPanel({
         </div>
       </div>
 
-      {storageMode === 'ephemeral' && (
+      {isEphemeral && (
         <div role="alert" className="bg-amber-50 border border-amber-300 text-amber-950 p-4 text-xs leading-relaxed">
-          <strong>Vercel Serverless Notice:</strong> Vercel does not share <code>/tmp</code> between <code>/api/contact</code> and <code>/admin</code>, so leads submitted on Vercel won&apos;t appear here until persistent storage is connected.
-          In your Vercel Dashboard, go to <strong>Storage → Create Database → Upstash Redis</strong> and connect it to this project (auto-sets <code>KV_REST_API_URL</code> / <code>UPSTASH_REDIS_REST_URL</code>), then redeploy.
+          <strong>Vercel Hosting Limitation (Read-Only Filesystem):</strong> Vercel serverless functions cannot write persistent JSON files to disk (<code>/tmp</code> is isolated per function and resets on cold starts/deploys), so leads submitted on Vercel won&apos;t reliably appear here. To use pure JSON files with zero database, deploy this app on a Node.js host with a persistent disk (VPS, Railway Volume, or Render Disk).
         </div>
       )}
 
