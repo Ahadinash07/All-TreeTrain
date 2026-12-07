@@ -1,5 +1,6 @@
 import 'server-only'
 import { promises as fs } from 'fs'
+import os from 'os'
 import path from 'path'
 import { cache } from 'react'
 import defaults from '@/content/default.json'
@@ -7,7 +8,10 @@ import defaults from '@/content/default.json'
 export type Content = typeof defaults
 
 // Live data (edited from /admin) is kept outside the build, so changes show up without rebuilding.
-export const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), 'data')
+// Serverless hosts like Vercel have a read-only /var/task root, so fall back to /tmp there.
+export const DATA_DIR =
+  process.env.DATA_DIR ||
+  (process.env.VERCEL ? path.join(os.tmpdir(), 'all-terrain-data') : path.join(process.cwd(), 'data'))
 export const UPLOAD_DIR = path.join(DATA_DIR, 'uploads')
 const FILE = path.join(DATA_DIR, 'content.json')
 

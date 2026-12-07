@@ -1,11 +1,15 @@
 import 'server-only'
 import { randomBytes } from 'crypto'
 import { promises as fs } from 'fs'
+import os from 'os'
 import path from 'path'
 import { DATA_DIR } from './content'
 
-export const LEADS_FILE = path.join(DATA_DIR, 'leads.json')
-export const EVENTS_FILE = path.join(DATA_DIR, 'events.json')
+const FALLBACK_DIR = path.join(os.tmpdir(), 'all-terrain-data')
+let activeDir = DATA_DIR
+
+export const LEADS_FILE = () => path.join(activeDir, 'leads.json')
+export const EVENTS_FILE = () => path.join(activeDir, 'events.json')
 export const RETENTION_DAYS = 30
 const RETENTION_MS = RETENTION_DAYS * 24 * 60 * 60 * 1000
 const MAX_LEADS = 10_000
@@ -41,7 +45,6 @@ export type Lead = {
   city: string
   service: string
   message: string
-  emailStatus: 'sent' | 'failed' | 'unconfigured'
   attribution: Attribution
 }
 
@@ -104,18 +107,34 @@ function withLock<T>(file: string, fn: () => Promise<T>): Promise<T> {
   return next
 }
 
-async function readJsonArray<T>(file: string): Promise<T[]> {
+async function ensureWritableDir(): Promise<string> {
   try {
-    const parsed = JSON.parse(await fs.readFile(file, 'utf8'))
+    await fs.mkdir(activeDir, { recursive: true })
+    return activeDir
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code
+    if (activeDir !== FALLBACK_DIR && (code === 'ENOENT' || code === 'EROFS' || code === 'EACCES' || code === 'EPERM')) {
+      activeDir = FALLBACK_DIR
+      await fs.mkdir(activeDir, { recursive: true })
+      return activeDir
+    }
+    throw e
+  }
+}
+
+async function readJsonArray<T>(getFile: () => string): Promise<T[]> {
+  try {
+    const parsed = JSON.parse(await fs.readFile(getFile(), 'utf8'))
     return Array.isArray(parsed) ? parsed : []
   } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== 'ENOENT') console.error(`Could not read ${file}`, e)
+    if ((e as NodeJS.ErrnoException).code !== 'ENOENT') console.error(`Could not read ${getFile()}`, e)
     return []
   }
 }
 
-async function writeJsonArray<T>(file: string, items: T[]): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true })
+async function writeJsonArray<T>(getFile: () => string, items: T[]): Promise<void> {
+  await ensureWritableDir()
+  const file = getFile()
   await fs.writeFile(`${file}.tmp`, JSON.stringify(items, null, 2))
   await fs.rename(`${file}.tmp`, file)
 }
@@ -132,7 +151,7 @@ function pruneExpired<T extends { createdAt: string }>(items: T[], now = Date.no
 }
 
 export async function readLeads(): Promise<{ leads: Lead[]; prunedCount: number }> {
-  return withLock(LEADS_FILE, async () => {
+  return withLock('leads', async () => {
     const raw = await readJsonArray<Lead>(LEADS_FILE)
     const { kept, pruned } = pruneExpired(raw)
     if (pruned > 0) await writeJsonArray(LEADS_FILE, kept)
@@ -141,7 +160,7 @@ export async function readLeads(): Promise<{ leads: Lead[]; prunedCount: number 
 }
 
 export async function addLead(input: Omit<Lead, 'id' | 'createdAt'>): Promise<Lead> {
-  return withLock(LEADS_FILE, async () => {
+  return withLock('leads', async () => {
     const raw = await readJsonArray<Lead>(LEADS_FILE)
     const { kept } = pruneExpired(raw)
     const lead: Lead = {
@@ -156,7 +175,7 @@ export async function addLead(input: Omit<Lead, 'id' | 'createdAt'>): Promise<Le
 }
 
 export async function deleteLead(id: string): Promise<Lead[]> {
-  return withLock(LEADS_FILE, async () => {
+  return withLock('leads', async () => {
     const raw = await readJsonArray<Lead>(LEADS_FILE)
     const { kept } = pruneExpired(raw)
     const next = kept.filter((l) => l.id !== id)
@@ -166,7 +185,7 @@ export async function deleteLead(id: string): Promise<Lead[]> {
 }
 
 export async function clearLeads(scope: 'all' | 'expired'): Promise<Lead[]> {
-  return withLock(LEADS_FILE, async () => {
+  return withLock('leads', async () => {
     if (scope === 'all') {
       await writeJsonArray(LEADS_FILE, [])
       return []
@@ -179,7 +198,7 @@ export async function clearLeads(scope: 'all' | 'expired'): Promise<Lead[]> {
 }
 
 export async function readEvents(): Promise<{ events: TrackEvent[]; prunedCount: number }> {
-  return withLock(EVENTS_FILE, async () => {
+  return withLock('events', async () => {
     const raw = await readJsonArray<TrackEvent>(EVENTS_FILE)
     const { kept, pruned } = pruneExpired(raw)
     if (pruned > 0) await writeJsonArray(EVENTS_FILE, kept)
@@ -188,7 +207,7 @@ export async function readEvents(): Promise<{ events: TrackEvent[]; prunedCount:
 }
 
 export async function addEvent(input: Omit<TrackEvent, 'id' | 'createdAt'>): Promise<void> {
-  return withLock(EVENTS_FILE, async () => {
+  return withLock('events', async () => {
     const raw = await readJsonArray<TrackEvent>(EVENTS_FILE)
     const { kept } = pruneExpired(raw)
     const event: TrackEvent = {
@@ -202,7 +221,7 @@ export async function addEvent(input: Omit<TrackEvent, 'id' | 'createdAt'>): Pro
 }
 
 export async function clearEvents(scope: 'all' | 'expired'): Promise<TrackEvent[]> {
-  return withLock(EVENTS_FILE, async () => {
+  return withLock('events', async () => {
     if (scope === 'all') {
       await writeJsonArray(EVENTS_FILE, [])
       return []
@@ -250,7 +269,6 @@ export function leadsToCsv(leads: Lead[]): string {
     'City / ZIP',
     'Service',
     'Message',
-    'Email Status',
     'Channel',
     'Device',
     'UTM Source',
@@ -279,7 +297,6 @@ export function leadsToCsv(leads: Lead[]): string {
       l.city,
       l.service,
       l.message,
-      l.emailStatus,
       adChannel(a),
       a.device,
       a.utmSource,

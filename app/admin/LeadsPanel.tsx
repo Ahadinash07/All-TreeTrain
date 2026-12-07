@@ -46,12 +46,6 @@ function daysLeft(iso: string) {
   return Math.max(0, RETENTION_DAYS - ageDays)
 }
 
-const STATUS_BADGE: Record<Lead['emailStatus'], string> = {
-  sent: 'bg-emerald-100 text-emerald-800',
-  failed: 'bg-red-100 text-red-800',
-  unconfigured: 'bg-amber-100 text-amber-800',
-}
-
 export default function LeadsPanel({
   leads,
   events,
@@ -361,7 +355,6 @@ export default function LeadsPanel({
                   <th className="py-2.5 pr-3">City / Service</th>
                   <th className="py-2.5 pr-3">Project Message</th>
                   <th className="py-2.5 pr-3">Ad Attribution</th>
-                  <th className="py-2.5 pr-3">Email</th>
                   <th className="py-2.5 text-right">Action</th>
                 </tr>
               </thead>
@@ -402,11 +395,6 @@ export default function LeadsPanel({
                           {a?.utmTerm && <div className="text-gray-500 truncate max-w-[160px]" title={a.utmTerm}>Term: {a.utmTerm}</div>}
                           {a?.device && <div className="text-gray-400 uppercase text-[10px] mt-0.5">{a.device}</div>}
                         </td>
-                        <td className="py-3 pr-3 whitespace-nowrap">
-                          <span className={`inline-block text-[11px] font-bold px-2 py-0.5 uppercase ${STATUS_BADGE[l.emailStatus] || 'bg-gray-100 text-gray-700'}`}>
-                            {l.emailStatus}
-                          </span>
-                        </td>
                         <td className="py-3 text-right whitespace-nowrap">
                           <button
                             type="button"
@@ -420,7 +408,7 @@ export default function LeadsPanel({
                       </tr>
                       {open && (
                         <tr className="bg-[#FAF8F4]">
-                          <td colSpan={7} className="p-4 text-xs space-y-2">
+                          <td colSpan={6} className="p-4 text-xs space-y-2">
                             <div><span className="font-bold">Full message:</span> <span className="whitespace-pre-line text-gray-800">{l.message || '—'}</span></div>
                             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-2 border-t border-gray-200 text-gray-600">
                               <div><strong>UTM Source:</strong> {a?.utmSource || '—'}</div>
