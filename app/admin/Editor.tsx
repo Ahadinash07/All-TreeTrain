@@ -129,10 +129,12 @@ export default function Editor({
   initial,
   initialLeads,
   initialEvents,
+  storageMode,
 }: {
   initial: Content
   initialLeads: Lead[]
   initialEvents: TrackEvent[]
+  storageMode: 'kv' | 'ephemeral' | 'disk'
 }) {
   const [mode, setMode] = useState<'leads' | 'content'>('leads')
   const [leads, setLeads] = useState<Lead[]>(initialLeads)
@@ -198,6 +200,7 @@ export default function Editor({
           <LeadsPanel
             leads={leads}
             events={events}
+            storageMode={storageMode}
             onChange={(nextLeads, nextEvents) => { setLeads(nextLeads); setEvents(nextEvents) }}
           />
         </div>
