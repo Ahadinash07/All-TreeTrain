@@ -4,6 +4,9 @@ import os from 'os'
 import path from 'path'
 import { cache } from 'react'
 import defaults from '@/content/default.json'
+import { hasBlob, readBlobJson, writeBlobJson } from './blob'
+
+const BLOB_CONTENT_PATH = 'data/content.json'
 
 export type Content = typeof defaults
 
@@ -34,6 +37,15 @@ function conform(value: any, def: any): any {
 }
 
 export async function readRawContent(): Promise<Content> {
+  if (hasBlob()) {
+    try {
+      const { data } = await readBlobJson<unknown>(BLOB_CONTENT_PATH)
+      if (data) return conform(data, defaults)
+    } catch (e) {
+      console.error('Could not read content.json from Blob, using defaults', e)
+    }
+    return defaults
+  }
   try {
     return conform(JSON.parse(await fs.readFile(FILE, 'utf8')), defaults)
   } catch (e) {
@@ -44,6 +56,10 @@ export async function readRawContent(): Promise<Content> {
 
 export async function writeContent(input: unknown) {
   const next = conform(input, defaults)
+  if (hasBlob()) {
+    await writeBlobJson(BLOB_CONTENT_PATH, next)
+    return next
+  }
   await fs.mkdir(path.join(DATA_DIR, 'backups'), { recursive: true })
   await fs.copyFile(FILE, path.join(DATA_DIR, 'backups', `content-${Date.now()}.json`)).catch(() => {})
   const old = (await fs.readdir(path.join(DATA_DIR, 'backups'))).sort().slice(0, -20)

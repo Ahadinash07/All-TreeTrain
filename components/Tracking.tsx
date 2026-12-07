@@ -1,5 +1,5 @@
 import type { Content } from '@/lib/content'
-import AdTracker from './AdTracker'
+import AdAttribution from './AdAttribution'
 
 // IDs are checked against strict patterns because they are placed inside scripts.
 const valid = (v: string, re: RegExp) => (re.test(v.trim()) ? v.trim() : '')
@@ -21,7 +21,7 @@ export default function Tracking({ ids }: { ids: Content['tracking'] }) {
   const google = ga4 || ads
   return (
     <>
-      <AdTracker />
+      <AdAttribution />
       <Script code={`window.dataLayer=window.dataLayer||[];window.__ads=${JSON.stringify({ ads, adsLabel, adsCallLabel })};`} />
       {gtm && (
         <>

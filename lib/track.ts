@@ -30,15 +30,6 @@ declare global {
 
 const STORAGE_KEY = 'att_ad_attribution'
 const TTL_MS = 30 * 24 * 60 * 60 * 1000
-const BEACON_EVENTS = new Set([
-  'page_view',
-  'phone_click',
-  'cta_click',
-  'form_start',
-  'form_submit',
-  'service_view',
-  'faq_open',
-])
 
 const EMPTY_ATTR: ClientAttribution = {
   utmSource: '',
@@ -152,23 +143,6 @@ export function getAttribution(): ClientAttribution {
   return readStored() || captureAttribution()
 }
 
-function sendBeaconEvent(type: string, location: string, label: string, attribution: ClientAttribution) {
-  if (typeof window === 'undefined' || !BEACON_EVENTS.has(type)) return
-  const body = JSON.stringify({ type, location, label, attribution })
-  try {
-    if (navigator.sendBeacon) {
-      const blob = new Blob([body], { type: 'application/json' })
-      if (navigator.sendBeacon('/api/track', blob)) return
-    }
-    fetch('/api/track', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body,
-      keepalive: true,
-    }).catch(() => {})
-  } catch {}
-}
-
 export function track(event: string, params: Record<string, string> = {}) {
   if (typeof window === 'undefined') return
   const attr = getAttribution()
@@ -196,6 +170,4 @@ export function track(event: string, params: Record<string, string> = {}) {
   } else if (event === 'form_start') {
     window.fbq?.('trackCustom', 'FormStart', utmExtras)
   }
-
-  sendBeaconEvent(event, params.location || '', params.label || params.service || '', attr)
 }

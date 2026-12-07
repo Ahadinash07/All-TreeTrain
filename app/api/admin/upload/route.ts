@@ -4,6 +4,7 @@ import { promises as fs } from 'fs'
 import path from 'path'
 import sharp from 'sharp'
 import { isLoggedIn, sameOrigin } from '@/lib/auth'
+import { hasBlob, putBlobWebp } from '@/lib/blob'
 import { UPLOAD_DIR } from '@/lib/content'
 
 export const runtime = 'nodejs'
@@ -23,11 +24,17 @@ export async function POST(req: NextRequest) {
     const widths = [...[384, 640, 1080, 1440].filter((w) => w < max), max]
     // The widths are part of the name so the image loader can pick a size.
     const name = `u${randomBytes(8).toString('hex')}__${widths.join('_')}`
-    await fs.mkdir(UPLOAD_DIR, { recursive: true })
+    const useBlob = hasBlob()
+    if (!useBlob) await fs.mkdir(UPLOAD_DIR, { recursive: true })
     for (const w of widths) {
       const out = await sharp(input).rotate().resize({ width: w }).webp({ quality: 80 }).toBuffer()
-      await fs.writeFile(path.join(UPLOAD_DIR, `${name}-${w}.webp`), out)
-      if (w === max) await fs.writeFile(path.join(UPLOAD_DIR, `${name}.webp`), out)
+      if (useBlob) {
+        await putBlobWebp(`media/${name}-${w}.webp`, out)
+        if (w === max) await putBlobWebp(`media/${name}.webp`, out)
+      } else {
+        await fs.writeFile(path.join(UPLOAD_DIR, `${name}-${w}.webp`), out)
+        if (w === max) await fs.writeFile(path.join(UPLOAD_DIR, `${name}.webp`), out)
+      }
     }
     return NextResponse.json({ path: `/media/${name}.webp` })
   } catch (e) {

@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { isLoggedIn, sameOrigin } from '@/lib/auth'
+import { hasBlob } from '@/lib/blob'
 import {
   RETENTION_DAYS,
-  clearEvents,
   clearLeads,
   deleteLead,
-  eventsToCsv,
   leadsToCsv,
-  readEvents,
   readLeads,
 } from '@/lib/leads'
 
@@ -17,22 +15,15 @@ export const dynamic = 'force-dynamic'
 export async function GET(req: NextRequest) {
   if (!isLoggedIn()) return NextResponse.json({ error: 'Please log in again.' }, { status: 401 })
 
-  const [{ leads, prunedCount: leadsPruned }, { events, prunedCount: eventsPruned }] = await Promise.all([
-    readLeads(),
-    readEvents(),
-  ])
+  const { leads, prunedCount } = await readLeads()
 
-  const format = req.nextUrl.searchParams.get('format')
-  const type = req.nextUrl.searchParams.get('type')
-  if (format === 'csv') {
+  if (req.nextUrl.searchParams.get('format') === 'csv') {
     const day = new Date().toISOString().slice(0, 10)
-    const isEvents = type === 'events'
-    const csv = isEvents ? eventsToCsv(events) : leadsToCsv(leads)
-    const filename = isEvents ? `ad-events-${day}.csv` : `all-terrain-leads-${day}.csv`
+    const csv = leadsToCsv(leads)
     return new NextResponse(csv, {
       headers: {
         'Content-Type': 'text/csv; charset=utf-8',
-        'Content-Disposition': `attachment; filename="${filename}"`,
+        'Content-Disposition': `attachment; filename="all-terrain-leads-${day}.csv"`,
         'Cache-Control': 'no-store',
       },
     })
@@ -40,9 +31,9 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     leads,
-    events,
     retentionDays: RETENTION_DAYS,
-    pruned: { leads: leadsPruned, events: eventsPruned },
+    storageMode: hasBlob() ? 'blob' : process.env.VERCEL ? 'ephemeral' : 'disk',
+    pruned: prunedCount,
   })
 }
 
@@ -59,16 +50,12 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ leads })
   }
   if (scope === 'expired') {
-    const [leads, events] = await Promise.all([clearLeads('expired'), clearEvents('expired')])
-    return NextResponse.json({ leads, events })
-  }
-  if (scope === 'all_leads') {
-    const leads = await clearLeads('all')
+    const leads = await clearLeads('expired')
     return NextResponse.json({ leads })
   }
-  if (scope === 'all_events') {
-    const events = await clearEvents('all')
-    return NextResponse.json({ events })
+  if (scope === 'all_leads' || scope === 'all') {
+    const leads = await clearLeads('all')
+    return NextResponse.json({ leads })
   }
 
   return NextResponse.json({ error: 'Missing id or scope' }, { status: 400 })

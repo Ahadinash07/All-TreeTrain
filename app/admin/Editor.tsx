@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import type { Content } from '@/lib/content'
-import type { Lead, TrackEvent } from '@/lib/leads'
+import type { Lead } from '@/lib/leads'
 import defaults from '@/content/default.json'
 import LeadsPanel from './LeadsPanel'
 
@@ -128,17 +128,14 @@ function Field({ name, value, schema, onChange }: { name: string; value: any; sc
 export default function Editor({
   initial,
   initialLeads,
-  initialEvents,
-  isEphemeral,
+  storageMode,
 }: {
   initial: Content
   initialLeads: Lead[]
-  initialEvents: TrackEvent[]
-  isEphemeral: boolean
+  storageMode: 'blob' | 'ephemeral' | 'disk'
 }) {
   const [mode, setMode] = useState<'leads' | 'content'>('leads')
   const [leads, setLeads] = useState<Lead[]>(initialLeads)
-  const [events, setEvents] = useState<TrackEvent[]>(initialEvents)
   const [content, setContent] = useState<any>(initial)
   const [saved, setSaved] = useState(JSON.stringify(initial))
   const [tab, setTab] = useState(Object.keys(initial)[0])
@@ -176,7 +173,7 @@ export default function Editor({
             onClick={() => setMode('leads')}
             className={`px-3 py-1.5 text-xs font-bold ${mode === 'leads' ? 'bg-[#F28C28] text-white' : 'text-white/75 hover:text-white'}`}
           >
-            Leads &amp; Ads ({leads.length})
+            Leads ({leads.length})
           </button>
           <button
             type="button"
@@ -199,9 +196,8 @@ export default function Editor({
         <div className="max-w-7xl mx-auto p-4">
           <LeadsPanel
             leads={leads}
-            events={events}
-            isEphemeral={isEphemeral}
-            onChange={(nextLeads, nextEvents) => { setLeads(nextLeads); setEvents(nextEvents) }}
+            storageMode={storageMode}
+            onChange={(nextLeads) => setLeads(nextLeads)}
           />
         </div>
       ) : (

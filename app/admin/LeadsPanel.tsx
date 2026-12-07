@@ -1,6 +1,6 @@
 'use client'
 import { Fragment, useMemo, useState } from 'react'
-import type { Attribution, Lead, TrackEvent } from '@/lib/leads'
+import type { Attribution, Lead } from '@/lib/leads'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const RETENTION_DAYS = 30
@@ -48,14 +48,12 @@ function daysLeft(iso: string) {
 
 export default function LeadsPanel({
   leads,
-  events,
-  isEphemeral,
+  storageMode,
   onChange,
 }: {
   leads: Lead[]
-  events: TrackEvent[]
-  isEphemeral: boolean
-  onChange: (nextLeads: Lead[], nextEvents: TrackEvent[]) => void
+  storageMode: 'blob' | 'ephemeral' | 'disk'
+  onChange: (nextLeads: Lead[]) => void
 }) {
   const [search, setSearch] = useState('')
   const [channelFilter, setChannelFilter] = useState('all')
@@ -71,9 +69,8 @@ export default function LeadsPanel({
       const res = await fetch('/api/admin/leads', { cache: 'no-store' })
       if (!res.ok) throw new Error()
       const data = await res.json()
-      onChange(data.leads || [], data.events || [])
-      const prunedTotal = (data.pruned?.leads || 0) + (data.pruned?.events || 0)
-      setNotice(prunedTotal > 0 ? `Refreshed. Auto-removed ${prunedTotal} expired (>30d) record(s).` : 'Refreshed.')
+      onChange(data.leads || [])
+      setNotice(data.pruned > 0 ? `Refreshed. Auto-removed ${data.pruned} expired (>30d) lead(s).` : 'Refreshed.')
     } catch {
       setNotice('Could not refresh leads.')
     } finally {
@@ -88,7 +85,7 @@ export default function LeadsPanel({
       const res = await fetch(`/api/admin/leads?id=${encodeURIComponent(id)}`, { method: 'DELETE' })
       if (res.ok) {
         const data = await res.json()
-        onChange(data.leads || [], events)
+        onChange(data.leads || [])
         setNotice('Lead deleted.')
       }
     } finally {
@@ -96,15 +93,15 @@ export default function LeadsPanel({
     }
   }
 
-  const clearScope = async (scope: 'all_leads' | 'all_events', msg: string) => {
-    if (!window.confirm(msg)) return
-    setBusy(scope)
+  const clearAll = async () => {
+    if (!window.confirm('Delete ALL captured leads? Export CSV first if needed.')) return
+    setBusy('clear')
     try {
-      const res = await fetch(`/api/admin/leads?scope=${scope}`, { method: 'DELETE' })
+      const res = await fetch('/api/admin/leads?scope=all', { method: 'DELETE' })
       if (res.ok) {
         const data = await res.json()
-        onChange(scope === 'all_leads' ? data.leads || [] : leads, scope === 'all_events' ? data.events || [] : events)
-        setNotice(scope === 'all_leads' ? 'All leads cleared.' : 'Ad click logs cleared.')
+        onChange(data.leads || [])
+        setNotice('All leads cleared.')
       }
     } finally {
       setBusy('')
@@ -112,64 +109,20 @@ export default function LeadsPanel({
   }
 
   const stats = useMemo(() => {
-    let pageViews = 0
-    let paidVisits = 0
-    let phoneClicks = 0
-    let ctaClicks = 0
-    let formStarts = 0
-    const placements = new Map<string, { phone: number; cta: number }>()
-    const campaigns = new Map<string, { channel: string; campaign: string; visits: number; phone: number; cta: number; leads: number }>()
-
-    const ensureCamp = (a?: Attribution) => {
-      const channel = channelOf(a)
-      const campaign = a?.utmCampaign || '(none)'
-      const key = `${channel}::${campaign}`
-      let row = campaigns.get(key)
-      if (!row) {
-        row = { channel, campaign, visits: 0, phone: 0, cta: 0, leads: 0 }
-        campaigns.set(key, row)
-      }
-      return row
-    }
-
-    for (const e of events) {
-      const camp = ensureCamp(e.attribution)
-      if (e.type === 'page_view') {
-        pageViews++
-        camp.visits++
-        if (isPaid(e.attribution)) paidVisits++
-      } else if (e.type === 'phone_click') {
-        phoneClicks++
-        camp.phone++
-        const loc = e.location || 'unknown'
-        const p = placements.get(loc) || { phone: 0, cta: 0 }
-        p.phone++
-        placements.set(loc, p)
-      } else if (e.type === 'cta_click') {
-        ctaClicks++
-        camp.cta++
-        const loc = e.location || 'unknown'
-        const p = placements.get(loc) || { phone: 0, cta: 0 }
-        p.cta++
-        placements.set(loc, p)
-      } else if (e.type === 'form_start') {
-        formStarts++
-      }
-    }
-
+    let paidCount = 0
+    const byService = new Map<string, number>()
+    const byChannel = new Map<string, number>()
     for (const l of leads) {
-      ensureCamp(l.attribution).leads++
+      if (isPaid(l.attribution)) paidCount++
+      if (l.service) byService.set(l.service, (byService.get(l.service) || 0) + 1)
+      const ch = channelOf(l.attribution)
+      byChannel.set(ch, (byChannel.get(ch) || 0) + 1)
     }
-
-    const campaignRows = Array.from(campaigns.values()).sort((a, b) => (b.leads - a.leads) || (b.visits - a.visits)).slice(0, 12)
-    const placementRows = Array.from(placements.entries())
-      .map(([location, counts]) => ({ location, ...counts, total: counts.phone + counts.cta }))
-      .sort((a, b) => b.total - a.total)
-      .slice(0, 10)
-
-    const convRate = pageViews > 0 ? ((leads.length / pageViews) * 100).toFixed(1) : '0.0'
-    return { pageViews, paidVisits, phoneClicks, ctaClicks, formStarts, convRate, campaignRows, placementRows }
-  }, [events, leads])
+    const topService = Array.from(byService.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] || '—'
+    const topChannel = Array.from(byChannel.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] || '—'
+    const last7d = leads.filter((l) => Date.now() - Date.parse(l.createdAt) <= 7 * DAY_MS).length
+    return { paidCount, topService, topChannel, last7d }
+  }, [leads])
 
   const services = useMemo(() => Array.from(new Set(leads.map((l) => l.service).filter(Boolean))).sort(), [leads])
 
@@ -195,124 +148,54 @@ export default function LeadsPanel({
 
   return (
     <div className="space-y-6">
-      {/* Retention & Actions */}
+      {/* Header & CSV */}
       <div className="bg-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 border-l-4 border-[#F28C28]">
         <div>
-          <h2 className="text-lg font-black font-heading text-[#060E09]">Leads &amp; Ad Tracking</h2>
+          <h2 className="text-lg font-black font-heading text-[#060E09]">Captured Leads</h2>
           <p className="text-xs text-gray-600 mt-0.5">
-            Stored in JSON (`data/leads.json` &amp; `data/events.json`). Records older than {RETENTION_DAYS} days are automatically deleted.
+            {storageMode === 'blob'
+              ? 'Stored as private JSON (`data/leads.json`) in Vercel Blob.'
+              : 'Stored in JSON (`data/leads.json`).'}{' '}
+            Leads older than {RETENTION_DAYS} days are automatically deleted.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={refresh} disabled={busy === 'refresh'} className="border border-gray-300 bg-white px-3 py-2 text-xs font-bold hover:border-[#F28C28]">
             {busy === 'refresh' ? 'Refreshing...' : 'Refresh'}
           </button>
-          <a href="/api/admin/leads?format=csv&type=leads" className="bg-[#173F2B] text-white px-4 py-2 text-xs font-bold hover:bg-[#102D20]">
-            Download Leads CSV
-          </a>
-          <a href="/api/admin/leads?format=csv&type=events" className="border border-[#173F2B] text-[#173F2B] bg-white px-3 py-2 text-xs font-bold hover:bg-[#173F2B] hover:text-white">
-            Download Clicks CSV
+          <a href="/api/admin/leads?format=csv" className="bg-[#173F2B] text-white px-4 py-2 text-xs font-bold hover:bg-[#102D20]">
+            Download CSV
           </a>
         </div>
       </div>
 
-      {isEphemeral && (
+      {storageMode === 'ephemeral' && (
         <div role="alert" className="bg-amber-50 border border-amber-300 text-amber-950 p-4 text-xs leading-relaxed">
-          <strong>Vercel Hosting Limitation (Read-Only Filesystem):</strong> Vercel serverless functions cannot write persistent JSON files to disk (<code>/tmp</code> is isolated per function and resets on cold starts/deploys), so leads submitted on Vercel won&apos;t reliably appear here. To use pure JSON files with zero database, deploy this app on a Node.js host with a persistent disk (VPS, Railway Volume, or Render Disk).
+          <strong>Missing Vercel Blob Token:</strong> Add <code>BLOB_READ_WRITE_TOKEN</code> in your Vercel Project Environment Variables and redeploy so leads persist in <code>data/leads.json</code> across all serverless routes.
         </div>
       )}
 
       {notice && <p role="status" className="text-xs font-semibold text-[#173F2B] bg-white px-4 py-2 border border-gray-200">{notice}</p>}
 
-      {/* KPI Cards */}
+      {/* Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white p-4 border-t-4 border-[#F28C28]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Captured Leads (30d)</div>
+          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Total Leads (30d)</div>
           <div className="text-3xl font-black font-heading text-[#060E09] mt-1">{leads.length}</div>
-          <div className="text-xs text-gray-500 mt-1">{stats.convRate}% visit-to-lead rate</div>
+          <div className="text-xs text-gray-500 mt-1">{stats.last7d} in the last 7 days</div>
         </div>
         <div className="bg-white p-4 border-t-4 border-[#173F2B]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Tracked Visits</div>
-          <div className="text-3xl font-black font-heading text-[#060E09] mt-1">{stats.pageViews}</div>
-          <div className="text-xs text-gray-500 mt-1">{stats.paidVisits} from UTM / Ad Click IDs</div>
+          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Paid Ad Leads</div>
+          <div className="text-3xl font-black font-heading text-[#060E09] mt-1">{stats.paidCount}</div>
+          <div className="text-xs text-gray-500 mt-1">With UTM or click IDs</div>
         </div>
         <div className="bg-white p-4 border-t-4 border-[#173F2B]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Phone Call Clicks</div>
-          <div className="text-3xl font-black font-heading text-[#060E09] mt-1">{stats.phoneClicks}</div>
-          <div className="text-xs text-gray-500 mt-1">All `tel:` buttons tracked</div>
+          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Top Service</div>
+          <div className="text-lg font-black font-heading text-[#060E09] mt-2 truncate">{stats.topService}</div>
         </div>
         <div className="bg-white p-4 border-t-4 border-[#173F2B]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">CTA &amp; Form Starts</div>
-          <div className="text-3xl font-black font-heading text-[#060E09] mt-1">{stats.ctaClicks}</div>
-          <div className="text-xs text-gray-500 mt-1">{stats.formStarts} started estimate form</div>
-        </div>
-      </div>
-
-      {/* Campaign & Click Placement Breakdowns */}
-      <div className="grid lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 bg-white p-4 sm:p-5 overflow-x-auto">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-black uppercase tracking-wider text-[#060E09]">Ad Channel &amp; Campaign Performance</h3>
-            {events.length > 0 && (
-              <button type="button" onClick={() => clearScope('all_events', 'Clear all tracked click/visit logs?')} className="text-xs text-red-600 font-semibold hover:underline">
-                Clear click logs
-              </button>
-            )}
-          </div>
-          {stats.campaignRows.length === 0 ? (
-            <p className="text-sm text-gray-500 py-4">No ad visits or clicks recorded yet.</p>
-          ) : (
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-gray-200 text-gray-500 uppercase">
-                  <th className="py-2 pr-3">Channel</th>
-                  <th className="py-2 pr-3">Campaign</th>
-                  <th className="py-2 px-2 text-right">Visits</th>
-                  <th className="py-2 px-2 text-right">Calls</th>
-                  <th className="py-2 px-2 text-right">CTAs</th>
-                  <th className="py-2 pl-2 text-right">Leads</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {stats.campaignRows.map((r) => (
-                  <tr key={`${r.channel}-${r.campaign}`}>
-                    <td className="py-2 pr-3 font-semibold text-[#060E09]">{r.channel}</td>
-                    <td className="py-2 pr-3 text-gray-600">{r.campaign}</td>
-                    <td className="py-2 px-2 text-right tabular-nums">{r.visits}</td>
-                    <td className="py-2 px-2 text-right tabular-nums">{r.phone}</td>
-                    <td className="py-2 px-2 text-right tabular-nums">{r.cta}</td>
-                    <td className="py-2 pl-2 text-right font-bold text-[#173F2B] tabular-nums">{r.leads}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-
-        <div className="bg-white p-4 sm:p-5 overflow-x-auto">
-          <h3 className="text-sm font-black uppercase tracking-wider text-[#060E09] mb-3">Clicks by Button Placement</h3>
-          {stats.placementRows.length === 0 ? (
-            <p className="text-sm text-gray-500 py-4">No button clicks tracked yet.</p>
-          ) : (
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-gray-200 text-gray-500 uppercase">
-                  <th className="py-2 pr-3">Location</th>
-                  <th className="py-2 px-2 text-right">Call</th>
-                  <th className="py-2 pl-2 text-right">CTA</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {stats.placementRows.map((p) => (
-                  <tr key={p.location}>
-                    <td className="py-2 pr-3 font-medium text-[#060E09]">{p.location}</td>
-                    <td className="py-2 px-2 text-right tabular-nums">{p.phone}</td>
-                    <td className="py-2 pl-2 text-right tabular-nums">{p.cta}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Top Channel</div>
+          <div className="text-lg font-black font-heading text-[#060E09] mt-2 truncate">{stats.topChannel}</div>
         </div>
       </div>
 
@@ -341,8 +224,9 @@ export default function LeadsPanel({
           {leads.length > 0 && (
             <button
               type="button"
-              onClick={() => clearScope('all_leads', 'Delete ALL captured leads from data/leads.json? Export CSV first if needed.')}
-              className="border border-red-200 text-red-600 px-3 py-2 text-xs font-bold hover:bg-red-50"
+              disabled={busy === 'clear'}
+              onClick={clearAll}
+              className="border border-red-200 text-red-600 px-3 py-2 text-xs font-bold hover:bg-red-50 disabled:opacity-40"
             >
               Clear All Leads
             </button>
@@ -355,14 +239,14 @@ export default function LeadsPanel({
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm border-collapse min-w-[820px]">
+            <table className="w-full text-left text-sm border-collapse min-w-[760px]">
               <thead>
                 <tr className="border-b-2 border-gray-200 text-xs uppercase text-gray-500">
                   <th className="py-2.5 pr-3">Date</th>
                   <th className="py-2.5 pr-3">Contact</th>
                   <th className="py-2.5 pr-3">City / Service</th>
-                  <th className="py-2.5 pr-3">Project Message</th>
-                  <th className="py-2.5 pr-3">Ad Attribution</th>
+                  <th className="py-2.5 pr-3">Project Description</th>
+                  <th className="py-2.5 pr-3">Ad Source / UTM</th>
                   <th className="py-2.5 text-right">Action</th>
                 </tr>
               </thead>

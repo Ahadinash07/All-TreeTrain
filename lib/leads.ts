@@ -3,17 +3,17 @@ import { randomBytes } from 'crypto'
 import { promises as fs } from 'fs'
 import os from 'os'
 import path from 'path'
+import { hasBlob, mutateBlobJson, readBlobJson, writeBlobJson } from './blob'
 import { DATA_DIR } from './content'
 
 const FALLBACK_DIR = path.join(os.tmpdir(), 'all-terrain-data')
+const BLOB_LEADS_PATH = 'data/leads.json'
 let activeDir = DATA_DIR
 
 export const LEADS_FILE = () => path.join(activeDir, 'leads.json')
-export const EVENTS_FILE = () => path.join(activeDir, 'events.json')
 export const RETENTION_DAYS = 30
 const RETENTION_MS = RETENTION_DAYS * 24 * 60 * 60 * 1000
 const MAX_LEADS = 10_000
-const MAX_EVENTS = 25_000
 
 export type Attribution = {
   utmSource: string
@@ -48,27 +48,6 @@ export type Lead = {
   attribution: Attribution
 }
 
-export const EVENT_TYPES = [
-  'page_view',
-  'phone_click',
-  'cta_click',
-  'form_start',
-  'form_submit',
-  'service_view',
-  'faq_open',
-] as const
-
-export type TrackEventType = (typeof EVENT_TYPES)[number]
-
-export type TrackEvent = {
-  id: string
-  createdAt: string
-  type: TrackEventType
-  location: string
-  label: string
-  attribution: Attribution
-}
-
 const cleanStr = (v: unknown, max = 300) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
 export function sanitizeAttribution(raw: unknown): Attribution {
@@ -95,15 +74,11 @@ export function sanitizeAttribution(raw: unknown): Attribution {
   }
 }
 
-// Serialize writes per file so concurrent form submissions or beacons never race.
-const locks = new Map<string, Promise<unknown>>()
-function withLock<T>(file: string, fn: () => Promise<T>): Promise<T> {
-  const prev = locks.get(file) || Promise.resolve()
-  const next = prev.catch(() => {}).then(fn)
-  locks.set(file, next)
-  next.finally(() => {
-    if (locks.get(file) === next) locks.delete(file)
-  })
+// Serialize local disk writes so concurrent form submissions never race.
+let diskLock: Promise<unknown> = Promise.resolve()
+function withDiskLock<T>(fn: () => Promise<T>): Promise<T> {
+  const next = diskLock.catch(() => {}).then(fn)
+  diskLock = next
   return next
 }
 
@@ -122,25 +97,25 @@ async function ensureWritableDir(): Promise<string> {
   }
 }
 
-async function readJsonArray<T>(getFile: () => string): Promise<T[]> {
+async function readLocalLeads(): Promise<Lead[]> {
   try {
-    const parsed = JSON.parse(await fs.readFile(getFile(), 'utf8'))
+    const parsed = JSON.parse(await fs.readFile(LEADS_FILE(), 'utf8'))
     return Array.isArray(parsed) ? parsed : []
   } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== 'ENOENT') console.error(`Could not read ${getFile()}`, e)
+    if ((e as NodeJS.ErrnoException).code !== 'ENOENT') console.error('Could not read leads.json', e)
     return []
   }
 }
 
-async function writeJsonArray<T>(getFile: () => string, items: T[]): Promise<void> {
+async function writeLocalLeads(items: Lead[]): Promise<void> {
   await ensureWritableDir()
-  const file = getFile()
+  const file = LEADS_FILE()
   await fs.writeFile(`${file}.tmp`, JSON.stringify(items, null, 2))
   await fs.rename(`${file}.tmp`, file)
 }
 
-function pruneExpired<T extends { createdAt: string }>(items: T[], now = Date.now()) {
-  const kept: T[] = []
+function pruneExpired(items: Lead[], now = Date.now()) {
+  const kept: Lead[] = []
   let pruned = 0
   for (const item of items) {
     const ts = Date.parse(item?.createdAt || '')
@@ -151,10 +126,17 @@ function pruneExpired<T extends { createdAt: string }>(items: T[], now = Date.no
 }
 
 export async function readLeads(): Promise<{ leads: Lead[]; prunedCount: number }> {
-  return withLock('leads', async () => {
-    const raw = await readJsonArray<Lead>(LEADS_FILE)
+  if (hasBlob()) {
+    const { data, etag } = await readBlobJson<Lead[]>(BLOB_LEADS_PATH)
+    const raw = Array.isArray(data) ? data : []
     const { kept, pruned } = pruneExpired(raw)
-    if (pruned > 0) await writeJsonArray(LEADS_FILE, kept)
+    if (pruned > 0) await writeBlobJson(BLOB_LEADS_PATH, kept, etag).catch(() => {})
+    return { leads: kept, prunedCount: pruned }
+  }
+  return withDiskLock(async () => {
+    const raw = await readLocalLeads()
+    const { kept, pruned } = pruneExpired(raw)
+    if (pruned > 0) await writeLocalLeads(kept)
     return { leads: kept, prunedCount: pruned }
   })
 }
@@ -165,70 +147,57 @@ export async function addLead(input: Omit<Lead, 'id' | 'createdAt'>): Promise<Le
     id: `lead_${Date.now()}_${randomBytes(4).toString('hex')}`,
     createdAt: new Date().toISOString(),
   }
-  return withLock('leads', async () => {
-    const raw = await readJsonArray<Lead>(LEADS_FILE)
+  if (hasBlob()) {
+    await mutateBlobJson<Lead[]>(BLOB_LEADS_PATH, [], (current) => {
+      const { kept } = pruneExpired(Array.isArray(current) ? current : [])
+      return [lead, ...kept].slice(0, MAX_LEADS)
+    })
+    return lead
+  }
+  return withDiskLock(async () => {
+    const raw = await readLocalLeads()
     const { kept } = pruneExpired(raw)
     const next = [lead, ...kept].slice(0, MAX_LEADS)
-    await writeJsonArray(LEADS_FILE, next)
+    await writeLocalLeads(next)
     return lead
   })
 }
 
 export async function deleteLead(id: string): Promise<Lead[]> {
-  return withLock('leads', async () => {
-    const raw = await readJsonArray<Lead>(LEADS_FILE)
+  if (hasBlob()) {
+    return mutateBlobJson<Lead[]>(BLOB_LEADS_PATH, [], (current) => {
+      const { kept } = pruneExpired(Array.isArray(current) ? current : [])
+      return kept.filter((l) => l.id !== id)
+    })
+  }
+  return withDiskLock(async () => {
+    const raw = await readLocalLeads()
     const { kept } = pruneExpired(raw)
     const next = kept.filter((l) => l.id !== id)
-    await writeJsonArray(LEADS_FILE, next)
+    await writeLocalLeads(next)
     return next
   })
 }
 
 export async function clearLeads(scope: 'all' | 'expired'): Promise<Lead[]> {
-  return withLock('leads', async () => {
+  if (hasBlob()) {
     if (scope === 'all') {
-      await writeJsonArray(LEADS_FILE, [])
+      await mutateBlobJson<Lead[]>(BLOB_LEADS_PATH, [], () => [])
       return []
     }
-    const raw = await readJsonArray<Lead>(LEADS_FILE)
-    const { kept } = pruneExpired(raw)
-    await writeJsonArray(LEADS_FILE, kept)
-    return kept
-  })
-}
-
-export async function readEvents(): Promise<{ events: TrackEvent[]; prunedCount: number }> {
-  return withLock('events', async () => {
-    const raw = await readJsonArray<TrackEvent>(EVENTS_FILE)
-    const { kept, pruned } = pruneExpired(raw)
-    if (pruned > 0) await writeJsonArray(EVENTS_FILE, kept)
-    return { events: kept, prunedCount: pruned }
-  })
-}
-
-export async function addEvent(input: Omit<TrackEvent, 'id' | 'createdAt'>): Promise<void> {
-  const event: TrackEvent = {
-    ...input,
-    id: `evt_${Date.now()}_${randomBytes(3).toString('hex')}`,
-    createdAt: new Date().toISOString(),
+    return mutateBlobJson<Lead[]>(BLOB_LEADS_PATH, [], (current) => {
+      const { kept } = pruneExpired(Array.isArray(current) ? current : [])
+      return kept
+    })
   }
-  return withLock('events', async () => {
-    const raw = await readJsonArray<TrackEvent>(EVENTS_FILE)
-    const { kept } = pruneExpired(raw)
-    const next = [event, ...kept].slice(0, MAX_EVENTS)
-    await writeJsonArray(EVENTS_FILE, next)
-  })
-}
-
-export async function clearEvents(scope: 'all' | 'expired'): Promise<TrackEvent[]> {
-  return withLock('events', async () => {
+  return withDiskLock(async () => {
     if (scope === 'all') {
-      await writeJsonArray(EVENTS_FILE, [])
+      await writeLocalLeads([])
       return []
     }
-    const raw = await readJsonArray<TrackEvent>(EVENTS_FILE)
+    const raw = await readLocalLeads()
     const { kept } = pruneExpired(raw)
-    await writeJsonArray(EVENTS_FILE, kept)
+    await writeLocalLeads(kept)
     return kept
   })
 }
@@ -311,51 +280,6 @@ export function leadsToCsv(leads: Lead[]): string {
       a.fbclid,
       a.msclkid,
       a.ttclid,
-      a.landingPage,
-      a.referrer,
-    ].map(csvCell).join(',')
-  })
-  return `\uFEFF${headers.map(csvCell).join(',')}\r\n${rows.join('\r\n')}`
-}
-
-export function eventsToCsv(events: TrackEvent[]): string {
-  const headers = [
-    'ID',
-    'Timestamp (ISO)',
-    'Event Type',
-    'Location',
-    'Label',
-    'Channel',
-    'Device',
-    'UTM Source',
-    'UTM Medium',
-    'UTM Campaign',
-    'UTM Term',
-    'UTM Content',
-    'GCLID',
-    'FBCLID',
-    'MSCLKID',
-    'Landing Page',
-    'Referrer',
-  ]
-  const rows = events.map((e) => {
-    const a = e.attribution || sanitizeAttribution(null)
-    return [
-      e.id,
-      e.createdAt,
-      e.type,
-      e.location,
-      e.label,
-      adChannel(a),
-      a.device,
-      a.utmSource,
-      a.utmMedium,
-      a.utmCampaign,
-      a.utmTerm,
-      a.utmContent,
-      a.gclid,
-      a.fbclid,
-      a.msclkid,
       a.landingPage,
       a.referrer,
     ].map(csvCell).join(',')
