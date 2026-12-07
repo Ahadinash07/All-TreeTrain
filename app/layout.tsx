@@ -1,4 +1,5 @@
 import { Poppins, Inter, Playfair_Display } from 'next/font/google'
+import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
 const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800', '900'], variable: '--font-poppins', display: 'swap' })
@@ -11,7 +12,10 @@ export const dynamic = 'force-dynamic'
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${poppins.variable} ${inter.variable} ${playfair.variable}`}>
-      <body className="antialiased bg-white text-[#1A1A1A]">{children}</body>
+      <body className="antialiased bg-white text-[#1A1A1A]">
+        {children}
+        <Analytics />
+      </body>
     </html>
   )
 }
