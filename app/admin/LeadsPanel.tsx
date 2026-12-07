@@ -171,7 +171,7 @@ export default function LeadsPanel({
 
       {storageMode === 'ephemeral' && (
         <div role="alert" className="bg-amber-50 border border-amber-300 text-amber-950 p-4 text-xs leading-relaxed">
-          <strong>Missing Vercel Blob Token:</strong> Add <code>BLOB_READ_WRITE_TOKEN</code> in your Vercel Project Environment Variables and redeploy so leads persist in <code>data/leads.json</code> across all serverless routes.
+          <strong>Vercel Blob Not Active Yet:</strong> Connect your Blob store to this project (or set <code>BLOB_STORE_ID</code> / <code>BLOB_READ_WRITE_TOKEN</code>) and <strong>Redeploy</strong> in Vercel so leads persist in <code>data/leads.json</code>.
         </div>
       )}
 

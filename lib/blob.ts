@@ -1,7 +1,11 @@
 import 'server-only'
 import { BlobNotFoundError, BlobPreconditionFailedError, get, put } from '@vercel/blob'
 
-export const hasBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim())
+export const hasBlob = () =>
+  Boolean(
+    process.env.BLOB_READ_WRITE_TOKEN?.trim() ||
+    (process.env.BLOB_STORE_ID?.trim() && (process.env.VERCEL || process.env.VERCEL_OIDC_TOKEN?.trim()))
+  )
 
 export async function readBlobJson<T>(pathname: string): Promise<{ data: T | null; etag?: string }> {
   try {
