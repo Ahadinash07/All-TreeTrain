@@ -5,7 +5,7 @@
     "email": "",
     "city": "Sacramento, CA",
     "license": "1118520",
-    "logo": "/images/logo-badge.webp"
+    "logo": "/images/logo.webp"
   },
   "seo": {
     "siteUrl": "https://allterraintreeserviceinc.com",
@@ -15,7 +15,7 @@
     "ogTitle": "Tree Removal & Tree Trimming in Sacramento, CA | Free Estimates",
     "ogDescription": "Professional tree removal, tree trimming and emergency tree service in Sacramento, CA. Free estimates. Call {phone}.",
     "ogImage": "/images/hero-wide.webp",
-    "favicon": "/images/logo-badge.webp",
+    "favicon": "/images/favicon.png",
     "allowIndexing": true,
     "priceRange": "$$"
   },
@@ -348,9 +348,9 @@
     "eyebrow": "Reviews",
     "title": "See What Sacramento",
     "accent": "Is Saying",
-    "text": "Don't take our word for it. Read what our customers have shared about their experience with All Terrain Tree Service on Google.",
-    "url": "https://g.page/r/CZNm4CKL-5p2EAE/review",
-    "button": "SEE OUR GOOGLE REVIEWS",
+    "text": "Don't take our word for it. Read what our customers have shared about their experience with All Terrain Tree Service on Yelp.",
+    "url": "https://yelp.to/WgJGffoGKN",
+    "button": "SEE OUR YELP REVIEWS",
     "cards": [
       {
         "title": "Free Estimate Visits",

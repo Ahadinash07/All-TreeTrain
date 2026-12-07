@@ -11,9 +11,9 @@ export default function Footer({ business, data, services, areas }: { business: 
 
           {/* Brand */}
           <div className="col-span-2 lg:col-span-1">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="relative w-14 h-14 flex-shrink-0 rounded-lg overflow-hidden bg-white ring-1 ring-white/30">
-                <Image src={business.logo} alt={`${business.company} logo`} fill sizes="56px" className="object-cover" />
+            <div className="mb-5">
+              <div className="relative w-44 h-24 flex-shrink-0">
+                <Image src={business.logo} alt={`${business.company} logo`} fill sizes="176px" className="object-contain object-left" />
               </div>
             </div>
             <p className="text-white/40 text-sm leading-relaxed mb-5">

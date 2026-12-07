@@ -41,8 +41,8 @@ export default function Header({ business, header }: { business: Content['busine
 
           {/* Logo */}
           <button onClick={() => go('home')} className="flex items-center gap-3 group" aria-label={`${business.company} — Home`}>
-            <div className="relative w-14 h-14 flex-shrink-0 rounded-lg overflow-hidden bg-white ring-1 ring-white/30">
-              <Image src={business.logo} alt="" fill sizes="56px" priority className="object-cover" />
+            <div className="relative w-[104px] h-14 md:w-[120px] md:h-16 flex-shrink-0">
+              <Image src={business.logo} alt="" fill sizes="(min-width: 768px) 120px, 104px" priority className="object-contain object-left" />
             </div>
           </button>
 

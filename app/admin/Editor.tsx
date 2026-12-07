@@ -32,7 +32,7 @@ const empty = (v: any): any =>
 const input = 'w-full border border-gray-300 bg-white px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-[#F28C28]'
 const small = 'border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold hover:border-[#F28C28] disabled:opacity-30'
 
-function ImageField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function ImageField({ value, onChange, dark }: { value: string; onChange: (v: string) => void; dark?: boolean }) {
   const [state, setState] = useState('')
   const upload = async (file?: File) => {
     if (!file) return
@@ -47,7 +47,7 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
   return (
     <div className="flex gap-3 items-start">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {value ? <img src={value} alt="" className="w-24 h-24 object-cover bg-gray-100 shrink-0" /> : <div className="w-24 h-24 bg-gray-100 shrink-0" />}
+      {value ? <img src={value} alt="" className={`w-24 h-24 shrink-0 ${dark ? 'object-contain bg-[#060E09] p-1.5' : 'object-cover bg-gray-100'}`} /> : <div className={`w-24 h-24 shrink-0 ${dark ? 'bg-[#060E09]' : 'bg-gray-100'}`} />}
       <div className="flex-1 min-w-0 space-y-2">
         <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = '' }} className="block w-full text-xs" />
         <input value={value} onChange={(e) => onChange(e.target.value)} className={input} aria-label="Image path" />
@@ -105,7 +105,7 @@ function Field({ name, value, schema, onChange }: { name: string; value: any; sc
     )
   }
   if (IMAGE_KEYS.includes(name)) {
-    return <div><div className="text-sm font-semibold mb-1">{label(name)}{help}</div><ImageField value={value} onChange={onChange} /></div>
+    return <div><div className="text-sm font-semibold mb-1">{label(name)}{help}</div><ImageField value={value} onChange={onChange} dark={name === 'logo' || name === 'favicon'} /></div>
   }
   return (
     <label className="block text-sm font-semibold">

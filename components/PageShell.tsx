@@ -9,8 +9,8 @@ export default function PageShell({ business, children }: { business: Content['b
       <header className="bg-[#060E09] px-5 sm:px-8 py-2">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-4">
           <button onClick={() => window.location.assign('/')} className="flex items-center gap-3 text-left" aria-label="Home">
-            <span className="relative w-14 h-14 flex-shrink-0 rounded-lg overflow-hidden bg-white ring-1 ring-white/30">
-              <Image src={business.logo} alt="" fill sizes="56px" className="object-cover" />
+            <span className="relative w-[104px] h-14 sm:w-[120px] sm:h-16 flex-shrink-0">
+              <Image src={business.logo} alt="" fill sizes="(min-width: 640px) 120px, 104px" className="object-contain object-left" />
             </span>
           </button>
           <a href={telHref(business.phone)} className="text-white text-sm font-semibold whitespace-nowrap">{business.phone}</a>

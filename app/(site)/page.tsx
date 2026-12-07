@@ -54,10 +54,10 @@ export default async function Home() {
       <Hero business={business} hero={c.hero} />
       {show.emergency && <Emergency business={business} emergency={c.emergency} />}
       {show.about && <About about={c.about} />}
+      {show.beforeAfter && <BeforeAfter data={c.beforeAfter} />}
       {show.services && c.services.items.length > 0 && <Services data={c.services} />}
       {show.whyChooseUs && <WhyChooseUs data={c.whyChooseUs} />}
       {show.gallery && c.gallery.photos.length > 0 && <Gallery data={c.gallery} />}
-      {show.beforeAfter && <BeforeAfter data={c.beforeAfter} />}
       {show.serviceAreas && <ServiceAreas business={business} data={c.serviceAreas} />}
       {show.reviews && <Reviews data={c.reviews} />}
       {show.faq && <FAQ business={business} data={c.faq} />}
