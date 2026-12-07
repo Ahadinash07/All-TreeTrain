@@ -1,6 +1,7 @@
 'use client'
 import type { Content } from '@/lib/content'
 import { telHref } from '@/lib/links'
+import { track } from '@/lib/track'
 import { useState } from 'react'
 
 export default function FAQ({ business, data }: { business: Content['business']; data: Content['faq'] }) {
@@ -15,7 +16,7 @@ export default function FAQ({ business, data }: { business: Content['business'];
           <h2 className="h2-dark mb-4">
             {data.title}
           </h2>
-          <p className="text-[#6B7280]">{data.text} <a href={telHref(business.phone)} className="text-[#F28C28] font-semibold">{business.phone}</a></p>
+          <p className="text-[#6B7280]">{data.text} <a href={telHref(business.phone)} onClick={() => track('phone_click', { location: 'faq' })} className="text-[#F28C28] font-semibold">{business.phone}</a></p>
         </div>
 
         {/* Accordion */}
@@ -28,7 +29,11 @@ export default function FAQ({ business, data }: { business: Content['business'];
             >
               <button
                 className="w-full flex items-center justify-between gap-4 px-7 py-5 text-left"
-                onClick={() => setOpen(open === i ? null : i)}
+                onClick={() => {
+                  const next = open === i ? null : i
+                  setOpen(next)
+                  if (next !== null) track('faq_open', { location: 'faq', label: faq.question })
+                }}
                 aria-expanded={open === i}
                 aria-controls={`faq-${i}`}
               >

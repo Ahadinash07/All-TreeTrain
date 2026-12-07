@@ -1,6 +1,7 @@
 'use client'
 import type { Content } from '@/lib/content'
-import { telHref, goTo } from '@/lib/links'
+import { telHref, goTo, goToEstimate } from '@/lib/links'
+import { track } from '@/lib/track'
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 
@@ -25,7 +26,14 @@ export default function Header({ business, header }: { business: Content['busine
 
   const go = (id: string) => {
     setOpen(false)
+    document.body.style.overflow = ''
     goTo(id)
+  }
+
+  const goEstimate = () => {
+    setOpen(false)
+    document.body.style.overflow = ''
+    goToEstimate()
   }
 
   return (
@@ -63,6 +71,7 @@ export default function Header({ business, header }: { business: Content['busine
           <div className="hidden md:flex items-center gap-4">
             <a
               href={telHref(business.phone)}
+              onClick={() => track('phone_click', { location: 'header' })}
               className="text-white/80 hover:text-white text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors"
             >
               <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
@@ -71,7 +80,7 @@ export default function Header({ business, header }: { business: Content['busine
               {business.phone}
             </a>
             <button
-              onClick={() => go('contact')}
+              onClick={() => { goEstimate(); track('cta_click', { location: 'header' }) }}
               className="btn-orange text-xs py-3 px-6"
               aria-label="Get a free estimate"
             >
@@ -81,7 +90,7 @@ export default function Header({ business, header }: { business: Content['busine
 
           {/* Mobile */}
           <div className="flex items-center gap-3 xl:hidden">
-            <a href={telHref(business.phone)} className="md:hidden w-9 h-9 bg-[#F28C28] flex items-center justify-center text-white" aria-label="Call us">
+            <a href={telHref(business.phone)} onClick={() => track('phone_click', { location: 'header_mobile' })} className="md:hidden w-9 h-9 bg-[#F28C28] flex items-center justify-center text-white" aria-label="Call us">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/>
               </svg>
@@ -125,11 +134,11 @@ export default function Header({ business, header }: { business: Content['busine
             ))}
           </nav>
           <div className="flex flex-col gap-3">
-            <a href={telHref(business.phone)} className="btn-outline-white py-3.5 text-sm text-center">
+            <a href={telHref(business.phone)} onClick={() => track('phone_click', { location: 'header_drawer' })} className="btn-outline-white py-3.5 text-sm text-center">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
               CALL {business.phone}
             </a>
-            <button onClick={() => go('contact')} className="btn-orange py-3.5 text-sm">
+            <button onClick={() => { goEstimate(); track('cta_click', { location: 'header_drawer' }) }} className="btn-orange py-3.5 text-sm">
               {header.button}
             </button>
           </div>

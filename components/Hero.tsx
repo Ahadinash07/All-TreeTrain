@@ -1,6 +1,6 @@
 'use client'
 import type { Content } from '@/lib/content'
-import { telHref, goTo } from '@/lib/links'
+import { telHref, goToEstimate } from '@/lib/links'
 import { track } from '@/lib/track'
 import Image from 'next/image'
 
@@ -38,7 +38,7 @@ export default function Hero({ business, hero }: { business: Content['business']
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-8 fade-in-up fade-in-up-delay-3">
-            <button onClick={() => { goTo('contact'); track('cta_click', { location: 'hero' }) }} className="btn-orange-lg" aria-label="Get a free estimate">
+            <button onClick={() => { goToEstimate(); track('cta_click', { location: 'hero' }) }} className="btn-orange-lg" aria-label="Get a free estimate">
               {hero.button}
             </button>
             <a href={telHref(business.phone)} onClick={() => track('phone_click', { location: 'hero' })} className="btn-outline-white px-8 py-5 text-base" aria-label={`Call ${business.company}`}>

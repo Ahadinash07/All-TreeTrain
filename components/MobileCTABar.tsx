@@ -1,11 +1,11 @@
 'use client'
 import type { Content } from '@/lib/content'
-import { telHref, goTo } from '@/lib/links'
+import { telHref, goToEstimate } from '@/lib/links'
 import { track } from '@/lib/track'
 
 export default function MobileCTABar({ business, data }: { business: Content['business']; data: Content['mobileBar'] }) {
   const scrollToContact = () => {
-    goTo('contact')
+    goToEstimate()
     track('cta_click', { location: 'mobile_bar' })
   }
 

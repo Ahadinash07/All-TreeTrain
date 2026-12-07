@@ -16,6 +16,7 @@ const SIZES = {
   'cedar-cut': [384, 640, 744],
   'stump-grind': [384, 640, 744],
   'oak-home': [384, 640, 744],
+  'emergency-service': [384, 576],
   'logo': [192, 384, 640, 1080, 1920],
 }
 

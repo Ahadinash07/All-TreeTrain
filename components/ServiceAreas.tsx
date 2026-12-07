@@ -1,6 +1,7 @@
 'use client'
 import type { Content } from '@/lib/content'
 import { telHref } from '@/lib/links'
+import { track } from '@/lib/track'
 
 export default function ServiceAreas({ business, data }: { business: Content['business']; data: Content['serviceAreas'] }) {
   return (
@@ -19,6 +20,7 @@ export default function ServiceAreas({ business, data }: { business: Content['bu
             </p>
             <a
               href={telHref(business.phone)}
+              onClick={() => track('phone_click', { location: 'service_areas' })}
               className="btn-orange-lg"
               aria-label="Call to check service area coverage"
             >

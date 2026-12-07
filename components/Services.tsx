@@ -1,6 +1,7 @@
 'use client'
 import type { Content } from '@/lib/content'
-import { goTo } from '@/lib/links'
+import { goToEstimate } from '@/lib/links'
+import { track } from '@/lib/track'
 import { useState } from 'react'
 import Image from 'next/image'
 import Reveal from './Reveal'
@@ -25,23 +26,25 @@ export default function Services({ data }: { data: Content['services'] }) {
 
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
           {/* Image panel */}
-          <div className="relative hidden lg:block aspect-[4/5] overflow-hidden bg-[#0D2318] lg:sticky lg:top-28 lg:order-last">
-            {services.map((s, i) => (
-              <Image
-                key={s.title}
-                src={s.image}
-                alt={s.alt}
-                fill
-                sizes="(min-width: 1024px) 40vw, 100vw"
-                loading={i === 0 ? 'eager' : 'lazy'}
-                className={`object-cover transition-opacity duration-500 ${active === i ? 'opacity-100' : 'opacity-0'}`}
-                style={{ objectPosition: s.position }}
-              />
-            ))}
-            <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#060E09]/80 to-transparent pointer-events-none" />
-            <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between">
-              <span className="text-white font-black text-lg font-heading">{services[active]?.title}</span>
-              <span className="text-[#F28C28] text-xs font-bold tracking-widest">{String(active + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')}</span>
+          <div className="hidden lg:block lg:sticky lg:top-28 lg:order-last">
+            <div className="relative aspect-[4/5] overflow-hidden bg-[#0D2318]">
+              {services.map((s, i) => (
+                <Image
+                  key={s.title}
+                  src={s.image}
+                  alt={s.alt}
+                  fill
+                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  className={`object-cover transition-opacity duration-500 ${active === i ? 'opacity-100' : 'opacity-0'}`}
+                  style={{ objectPosition: s.position }}
+                />
+              ))}
+              <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#060E09]/80 to-transparent pointer-events-none" />
+              <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between">
+                <span className="text-white font-black text-lg font-heading">{services[active]?.title}</span>
+                <span className="text-[#F28C28] text-xs font-bold tracking-widest">{String(active + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')}</span>
+              </div>
             </div>
           </div>
 
@@ -52,7 +55,7 @@ export default function Services({ data }: { data: Content['services'] }) {
               return (
                 <li key={s.title}>
                   <button
-                    onClick={() => setActive(i)}
+                    onClick={() => { setActive(i); track('service_view', { location: 'services', label: s.title }) }}
                     onMouseEnter={() => window.matchMedia('(min-width: 1024px)').matches && setActive(i)}
                     aria-expanded={open}
                     className="w-full text-left py-5 sm:py-6 flex items-start gap-5 group"
@@ -74,8 +77,8 @@ export default function Services({ data }: { data: Content['services'] }) {
                           <span
                             role="link"
                             tabIndex={open ? 0 : -1}
-                            onClick={(e) => { e.stopPropagation(); goTo('contact') }}
-                            onKeyDown={(e) => { if (e.key === 'Enter') goTo('contact') }}
+                            onClick={(e) => { e.stopPropagation(); goToEstimate(); track('cta_click', { location: 'services_item', label: s.title }) }}
+                            onKeyDown={(e) => { if (e.key === 'Enter') { goToEstimate(); track('cta_click', { location: 'services_item', label: s.title }) } }}
                             className="inline-flex items-center gap-2 text-[#F28C28] text-xs font-bold uppercase tracking-widest"
                           >
                             {data.linkText}
@@ -96,7 +99,7 @@ export default function Services({ data }: { data: Content['services'] }) {
             <p className="text-white font-bold text-xl">{data.ctaTitle}</p>
             <p className="text-white/60 text-sm mt-1">{data.ctaText}</p>
           </div>
-          <button onClick={() => goTo('contact')} className="btn-orange-lg">{data.button}</button>
+          <button onClick={() => { goToEstimate(); track('cta_click', { location: 'services_bottom' }) }} className="btn-orange-lg">{data.button}</button>
         </div>
       </div>
     </section>

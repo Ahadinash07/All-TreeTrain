@@ -1,6 +1,7 @@
 'use client'
 import type { Content } from '@/lib/content'
-import { goTo } from '@/lib/links'
+import { goTo, goToEstimate } from '@/lib/links'
+import { track } from '@/lib/track'
 import Image from 'next/image'
 import Reveal from './Reveal'
 
@@ -61,8 +62,8 @@ export default function About({ about }: { about: Content['about'] }) {
             </ul>
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <button onClick={() => goTo('contact')} className="btn-orange">{about.button}</button>
-              <button onClick={() => goTo('services')} className="btn-outline-green">{about.secondButton}</button>
+              <button onClick={() => { goToEstimate(); track('cta_click', { location: 'about' }) }} className="btn-orange">{about.button}</button>
+              <button onClick={() => { goTo('services'); track('cta_click', { location: 'about_services' }) }} className="btn-outline-green">{about.secondButton}</button>
             </div>
           </Reveal>
         </div>

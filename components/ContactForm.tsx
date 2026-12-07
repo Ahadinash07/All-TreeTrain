@@ -1,13 +1,14 @@
 'use client'
 import type { Content } from '@/lib/content'
 import { telHref } from '@/lib/links'
-import { track } from '@/lib/track'
-import { useState } from 'react'
+import { getAttribution, track } from '@/lib/track'
+import { useRef, useState } from 'react'
 
 export default function ContactForm({ business, data }: { business: Content['business']; data: Content['contact'] }) {
   const [form, setForm] = useState({ name: '', phone: '', email: '', city: '', service: '', message: '', website: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
+  const started = useRef(false)
 
   const validate = () => {
     const e: Record<string, string> = {}
@@ -15,7 +16,6 @@ export default function ContactForm({ business, data }: { business: Content['bus
     if (!form.phone.trim()) e.phone = 'Phone is required'
     if (!form.city.trim()) e.city = 'City is required'
     if (!form.service) e.service = 'Please select a service'
-    if (!form.message.trim()) e.message = 'Please describe your project'
     return e
   }
 
@@ -30,8 +30,13 @@ export default function ContactForm({ business, data }: { business: Content['bus
     if (form.website) return
     setStatus('loading')
     try {
-      const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) })
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, attribution: getAttribution() }),
+      })
       if (res.ok) {
+        track('form_submit', { location: 'contact_form', label: form.service })
         // The thank-you page records the conversion once.
         try { sessionStorage.setItem('lead', form.service) } catch {}
         window.location.assign('/thank-you')
@@ -40,14 +45,18 @@ export default function ContactForm({ business, data }: { business: Content['bus
   }
 
   const field = (key: keyof typeof form, val: string) => {
+    if (!started.current && key !== 'website' && val.trim()) {
+      started.current = true
+      track('form_start', { location: 'contact_form' })
+    }
     setForm(f => ({ ...f, [key]: val }))
     if (errors[key]) setErrors(e => { const n = { ...e }; delete n[key]; return n })
   }
 
   return (
-    <section id="contact" className="section-pad bg-[#060E09]" aria-label="Contact form">
+    <section id="contact" className="py-14 md:py-20 lg:py-24 bg-[#060E09]" aria-label="Contact form">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <div className="grid lg:grid-cols-5 gap-14 items-start">
+        <div className="grid lg:grid-cols-5 gap-10 lg:gap-12 items-start">
 
           {/* Left — 2/5 */}
           <div className="lg:col-span-2">
@@ -76,55 +85,55 @@ export default function ContactForm({ business, data }: { business: Content['bus
           </div>
 
           {/* Right — form 3/5 */}
-          <form onSubmit={submit} noValidate className="lg:col-span-3 bg-white p-5 sm:p-8 md:p-10" aria-label="Free estimate request form">
+          <form id="estimate-form" onSubmit={submit} noValidate className="lg:col-span-3 bg-white p-4 sm:p-7 lg:p-8 scroll-mt-2" aria-label="Free estimate request form">
             <input type="text" name="website" value={form.website} onChange={e => field('website', e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
-            <div className="grid sm:grid-cols-2 gap-5 mb-5">
+            <div className="grid sm:grid-cols-2 gap-3.5 sm:gap-4 mb-3.5 sm:mb-4">
               <div>
-                <label htmlFor="name" className="block text-xs font-bold uppercase tracking-wider text-[#1A1A1A] mb-2">{data.nameLabel} *</label>
+                <label htmlFor="name" className="block text-xs font-bold uppercase tracking-wider text-[#1A1A1A] mb-1.5">{data.nameLabel} *</label>
                 <input
                   id="name" type="text" autoComplete="name" enterKeyHint="next" value={form.name} onChange={e => field('name', e.target.value)}
                   placeholder={data.namePlaceholder}
-                  className={`w-full border ${errors.name ? 'border-red-500' : 'border-gray-200'} px-4 py-3.5 text-base focus:outline-none focus:border-[#F28C28] transition-colors`}
+                  className={`w-full border ${errors.name ? 'border-red-500' : 'border-gray-200'} px-3.5 py-2.5 sm:py-3 text-base sm:text-sm focus:outline-none focus:border-[#F28C28] transition-colors`}
                 />
                 {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
               </div>
               <div>
-                <label htmlFor="phone" className="block text-xs font-bold uppercase tracking-wider text-[#1A1A1A] mb-2">{data.phoneLabel} *</label>
+                <label htmlFor="phone" className="block text-xs font-bold uppercase tracking-wider text-[#1A1A1A] mb-1.5">{data.phoneLabel} *</label>
                 <input
                   id="phone" type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="next" value={form.phone} onChange={e => field('phone', e.target.value)}
                   placeholder={data.phonePlaceholder}
-                  className={`w-full border ${errors.phone ? 'border-red-500' : 'border-gray-200'} px-4 py-3.5 text-base focus:outline-none focus:border-[#F28C28] transition-colors`}
+                  className={`w-full border ${errors.phone ? 'border-red-500' : 'border-gray-200'} px-3.5 py-2.5 sm:py-3 text-base sm:text-sm focus:outline-none focus:border-[#F28C28] transition-colors`}
                 />
                 {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
               </div>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-5 mb-5">
+            <div className="grid sm:grid-cols-2 gap-3.5 sm:gap-4 mb-3.5 sm:mb-4">
               <div>
-                <label htmlFor="email" className="block text-xs font-bold uppercase tracking-wider text-[#1A1A1A] mb-2">{data.emailLabel}</label>
+                <label htmlFor="email" className="block text-xs font-bold uppercase tracking-wider text-[#1A1A1A] mb-1.5">{data.emailLabel}</label>
                 <input
                   id="email" type="email" inputMode="email" autoComplete="email" enterKeyHint="next" value={form.email} onChange={e => field('email', e.target.value)}
                   placeholder={data.emailPlaceholder}
-                  className="w-full border border-gray-200 px-4 py-3.5 text-base focus:outline-none focus:border-[#F28C28] transition-colors"
+                  className="w-full border border-gray-200 px-3.5 py-2.5 sm:py-3 text-base sm:text-sm focus:outline-none focus:border-[#F28C28] transition-colors"
                 />
               </div>
               <div>
-                <label htmlFor="city" className="block text-xs font-bold uppercase tracking-wider text-[#1A1A1A] mb-2">{data.cityLabel} *</label>
+                <label htmlFor="city" className="block text-xs font-bold uppercase tracking-wider text-[#1A1A1A] mb-1.5">{data.cityLabel} *</label>
                 <input
                   id="city" type="text" autoComplete="address-level2" enterKeyHint="next" value={form.city} onChange={e => field('city', e.target.value)}
                   placeholder={data.cityPlaceholder}
-                  className={`w-full border ${errors.city ? 'border-red-500' : 'border-gray-200'} px-4 py-3.5 text-base focus:outline-none focus:border-[#F28C28] transition-colors`}
+                  className={`w-full border ${errors.city ? 'border-red-500' : 'border-gray-200'} px-3.5 py-2.5 sm:py-3 text-base sm:text-sm focus:outline-none focus:border-[#F28C28] transition-colors`}
                 />
                 {errors.city && <p className="text-red-500 text-xs mt-1">{errors.city}</p>}
               </div>
             </div>
 
-            <div className="mb-5">
-              <label htmlFor="service" className="block text-xs font-bold uppercase tracking-wider text-[#1A1A1A] mb-2">{data.serviceLabel} *</label>
+            <div className="mb-3.5 sm:mb-4">
+              <label htmlFor="service" className="block text-xs font-bold uppercase tracking-wider text-[#1A1A1A] mb-1.5">{data.serviceLabel} *</label>
               <select
                 id="service" value={form.service} onChange={e => field('service', e.target.value)}
-                className={`w-full border ${errors.service ? 'border-red-500' : 'border-gray-200'} px-4 py-3.5 text-base bg-white focus:outline-none focus:border-[#F28C28] transition-colors appearance-none`}
+                className={`w-full border ${errors.service ? 'border-red-500' : 'border-gray-200'} px-3.5 py-2.5 sm:py-3 text-base sm:text-sm bg-white focus:outline-none focus:border-[#F28C28] transition-colors appearance-none`}
               >
                 <option value="">{data.servicePlaceholder}</option>
                 {data.serviceOptions.map(s => <option key={s} value={s}>{s}</option>)}
@@ -132,20 +141,19 @@ export default function ContactForm({ business, data }: { business: Content['bus
               {errors.service && <p className="text-red-500 text-xs mt-1">{errors.service}</p>}
             </div>
 
-            <div className="mb-7">
-              <label htmlFor="message" className="block text-xs font-bold uppercase tracking-wider text-[#1A1A1A] mb-2">{data.messageLabel} *</label>
+            <div className="mb-4 sm:mb-5">
+              <label htmlFor="message" className="block text-xs font-bold uppercase tracking-wider text-[#1A1A1A] mb-1.5">{data.messageLabel}</label>
               <textarea
-                id="message" rows={4} value={form.message} onChange={e => field('message', e.target.value)}
+                id="message" rows={2} value={form.message} onChange={e => field('message', e.target.value)}
                 placeholder={data.messagePlaceholder}
-                className={`w-full border ${errors.message ? 'border-red-500' : 'border-gray-200'} px-4 py-3.5 text-base resize-none focus:outline-none focus:border-[#F28C28] transition-colors`}
+                className="w-full border border-gray-200 px-3.5 py-2.5 sm:py-3 text-base sm:text-sm resize-none focus:outline-none focus:border-[#F28C28] transition-colors"
               />
-              {errors.message && <p className="text-red-500 text-xs mt-1">{errors.message}</p>}
             </div>
 
             <button
               type="submit"
               disabled={status === 'loading'}
-              className="btn-orange-lg w-full disabled:opacity-60 disabled:cursor-not-allowed"
+              className="btn-orange w-full py-3.5 sm:py-4 text-sm sm:text-base disabled:opacity-60 disabled:cursor-not-allowed"
               aria-label="Submit free estimate request"
             >
               {status === 'loading' ? (
@@ -162,7 +170,7 @@ export default function ContactForm({ business, data }: { business: Content['bus
             {status === 'error' && (
               <p className="text-red-500 text-sm mt-3 text-center">{data.errorMessage}</p>
             )}
-            <p className="text-[#6B7280] text-xs mt-4 text-center">
+            <p className="text-[#6B7280] text-xs mt-3 text-center">
               {data.consent} <a href="/privacy-policy" onClick={(e) => { e.preventDefault(); window.location.assign('/privacy-policy') }} className="underline">Privacy Policy</a>
             </p>
           </form>

@@ -1,7 +1,9 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import type { Content } from '@/lib/content'
+import type { Lead, TrackEvent } from '@/lib/leads'
 import defaults from '@/content/default.json'
+import LeadsPanel from './LeadsPanel'
 
 const IMAGE_KEYS = ['logo', 'image', 'secondImage', 'before', 'after', 'ogImage', 'favicon']
 const LONG_KEYS = ['text', 'text2', 'answer', 'body', 'intro', 'description', 'ogDescription', 'keywords', 'consent']
@@ -18,6 +20,7 @@ const HELP: Record<string, string> = {
   ga4Id: 'G-XXXXXXXXXX',
   googleAdsId: 'AW-123456789',
   googleAdsLeadLabel: 'Conversion label for form leads (the part after the slash).',
+  googleAdsCallLabel: 'Optional conversion label for phone-number (tel:) clicks.',
   metaPixelId: 'Numbers only',
   recipientEmails: 'Where leads are sent. Separate several with commas. Empty = server setting.',
   position: 'Which part of the photo stays visible, e.g. 50% 30%',
@@ -122,7 +125,18 @@ function Field({ name, value, schema, onChange }: { name: string; value: any; sc
   )
 }
 
-export default function Editor({ initial }: { initial: Content }) {
+export default function Editor({
+  initial,
+  initialLeads,
+  initialEvents,
+}: {
+  initial: Content
+  initialLeads: Lead[]
+  initialEvents: TrackEvent[]
+}) {
+  const [mode, setMode] = useState<'leads' | 'content'>('leads')
+  const [leads, setLeads] = useState<Lead[]>(initialLeads)
+  const [events, setEvents] = useState<TrackEvent[]>(initialEvents)
   const [content, setContent] = useState<any>(initial)
   const [saved, setSaved] = useState(JSON.stringify(initial))
   const [tab, setTab] = useState(Object.keys(initial)[0])
@@ -139,11 +153,11 @@ export default function Editor({ initial }: { initial: Content }) {
 
   useEffect(() => {
     const leave = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault() }
-    const key = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save() } }
+    const key = (e: KeyboardEvent) => { if (mode === 'content' && (e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save() } }
     window.addEventListener('beforeunload', leave)
     window.addEventListener('keydown', key)
     return () => { window.removeEventListener('beforeunload', leave); window.removeEventListener('keydown', key) }
-  }, [dirty, save])
+  }, [dirty, mode, save])
 
   const logout = async () => {
     await fetch('/api/admin/login', { method: 'DELETE' })
@@ -153,25 +167,55 @@ export default function Editor({ initial }: { initial: Content }) {
   return (
     <main className="min-h-screen bg-[#F4F1E8]">
       <header className="sticky top-0 z-10 bg-[#060E09] text-white px-4 py-3 flex flex-wrap items-center gap-3">
-        <h1 className="font-black font-heading mr-auto">Website Admin</h1>
-        <span role="status" className="text-xs text-white/70">{dirty && status !== 'Saving...' ? 'Unsaved changes' : status}</span>
+        <h1 className="font-black font-heading mr-2">Website Admin</h1>
+        <div className="flex bg-white/10 p-0.5 mr-auto">
+          <button
+            type="button"
+            onClick={() => setMode('leads')}
+            className={`px-3 py-1.5 text-xs font-bold ${mode === 'leads' ? 'bg-[#F28C28] text-white' : 'text-white/75 hover:text-white'}`}
+          >
+            Leads &amp; Ads ({leads.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('content')}
+            className={`px-3 py-1.5 text-xs font-bold ${mode === 'content' ? 'bg-[#F28C28] text-white' : 'text-white/75 hover:text-white'}`}
+          >
+            Website Content
+          </button>
+        </div>
+        {mode === 'content' && (
+          <span role="status" className="text-xs text-white/70">{dirty && status !== 'Saving...' ? 'Unsaved changes' : status}</span>
+        )}
         <button onClick={() => window.open('/', '_blank', 'noopener')} className="text-xs font-semibold underline">View site</button>
         <button onClick={logout} className="text-xs font-semibold underline">Log out</button>
-        <button onClick={save} disabled={!dirty} className="bg-[#F28C28] px-5 py-2 text-sm font-bold disabled:opacity-40">SAVE</button>
+        {mode === 'content' && (
+          <button onClick={save} disabled={!dirty} className="bg-[#F28C28] px-5 py-2 text-sm font-bold disabled:opacity-40">SAVE</button>
+        )}
       </header>
-      <div className="max-w-5xl mx-auto p-4 md:flex gap-6 items-start">
-        <nav className="flex md:flex-col gap-1 overflow-x-auto md:w-48 shrink-0 mb-4 md:sticky md:top-20" aria-label="Content groups">
-          {Object.keys(content).map((k) => (
-            <button key={k} onClick={() => setTab(k)} aria-current={tab === k} className={`text-left whitespace-nowrap px-3 py-2 text-sm font-semibold ${tab === k ? 'bg-[#173F2B] text-white' : 'bg-white'}`}>
-              {label(k)}
-            </button>
-          ))}
-        </nav>
-        <section className="flex-1 min-w-0 bg-white p-4 sm:p-6">
-          <h2 className="text-xl font-black mb-5 font-heading">{label(tab)}</h2>
-          <Field key={tab} name={tab} value={content[tab]} schema={(defaults as any)[tab]} onChange={(v) => setContent((c: any) => ({ ...c, [tab]: v }))} />
-        </section>
-      </div>
+      {mode === 'leads' ? (
+        <div className="max-w-7xl mx-auto p-4">
+          <LeadsPanel
+            leads={leads}
+            events={events}
+            onChange={(nextLeads, nextEvents) => { setLeads(nextLeads); setEvents(nextEvents) }}
+          />
+        </div>
+      ) : (
+        <div className="max-w-5xl mx-auto p-4 md:flex gap-6 items-start">
+          <nav className="flex md:flex-col gap-1 overflow-x-auto md:w-48 shrink-0 mb-4 md:sticky md:top-20" aria-label="Content groups">
+            {Object.keys(content).map((k) => (
+              <button key={k} onClick={() => setTab(k)} aria-current={tab === k} className={`text-left whitespace-nowrap px-3 py-2 text-sm font-semibold ${tab === k ? 'bg-[#173F2B] text-white' : 'bg-white'}`}>
+                {label(k)}
+              </button>
+            ))}
+          </nav>
+          <section className="flex-1 min-w-0 bg-white p-4 sm:p-6">
+            <h2 className="text-xl font-black mb-5 font-heading">{label(tab)}</h2>
+            <Field key={tab} name={tab} value={content[tab]} schema={(defaults as any)[tab]} onChange={(v) => setContent((c: any) => ({ ...c, [tab]: v }))} />
+          </section>
+        </div>
+      )}
     </main>
   )
 }

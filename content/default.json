@@ -24,6 +24,7 @@
     "ga4Id": "",
     "googleAdsId": "",
     "googleAdsLeadLabel": "",
+    "googleAdsCallLabel": "",
     "metaPixelId": "",
     "googleSiteVerification": "",
     "bingSiteVerification": "",
@@ -156,9 +157,9 @@
       {
         "title": "Tree Trimming",
         "text": "Tree trimming that clears branches from your roof, fence and power lines and keeps trees healthy.",
-        "image": "/images/tree-0629.webp",
-        "alt": "Crew member cutting a trunk with a chainsaw",
-        "position": "40% 45%",
+        "image": "/images/pine-after.webp",
+        "alt": "Neatly trimmed row of pine trees cleared below power lines along a fence",
+        "position": "50% 50%",
         "badge": ""
       },
       {
@@ -180,9 +181,9 @@
       {
         "title": "Emergency Service",
         "text": "24/7 emergency tree removal for fallen trees, broken limbs and storm damage.",
-        "image": "/images/tree-0466.webp",
-        "alt": "Crew clearing storm debris with a wood chipper",
-        "position": "40% 40%",
+        "image": "/images/emergency-service.webp",
+        "alt": "All Terrain crew clearing a storm-split tree limb near a home and fence",
+        "position": "50% 60%",
         "badge": "24/7"
       },
       {
@@ -442,7 +443,7 @@
     "cityPlaceholder": "Sacramento, CA",
     "serviceLabel": "Service Needed",
     "servicePlaceholder": "Select a service...",
-    "messageLabel": "Describe Your Project",
+    "messageLabel": "Describe Your Project Section (optional)",
     "messagePlaceholder": "Tell us about your trees — number of trees, approximate size, any concerns...",
     "button": "GET MY FREE ESTIMATE",
     "errorMessage": "Something went wrong. Please call us directly at {phone}.",

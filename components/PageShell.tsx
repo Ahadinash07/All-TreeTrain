@@ -2,6 +2,7 @@
 import type { Content } from '@/lib/content'
 import Image from 'next/image'
 import { telHref } from '@/lib/links'
+import { track } from '@/lib/track'
 
 export default function PageShell({ business, children }: { business: Content['business']; children: React.ReactNode }) {
   return (
@@ -13,7 +14,7 @@ export default function PageShell({ business, children }: { business: Content['b
               <Image src={business.logo} alt="" fill sizes="(min-width: 640px) 120px, 104px" className="object-contain object-left" />
             </span>
           </button>
-          <a href={telHref(business.phone)} className="text-white text-sm font-semibold whitespace-nowrap">{business.phone}</a>
+          <a href={telHref(business.phone)} onClick={() => track('phone_click', { location: 'subpage_header' })} className="text-white text-sm font-semibold whitespace-nowrap">{business.phone}</a>
         </div>
       </header>
       <main className="flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 py-12 sm:py-20">{children}</main>
