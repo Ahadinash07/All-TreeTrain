@@ -9,7 +9,6 @@
   --mid: #1E5236;
   --orange: #F28C28;
   --orange-dark: #D97318;
-  --wa: #25D366;
   --beige: #F4F1E8;
   --cream: #FAF8F4;
   --charcoal: #1A1A1A;
@@ -108,13 +107,6 @@ h1, h2, h3, h4, h5 {
 .fade-in-up-delay-1 { animation-delay: 0.1s; opacity: 0; }
 .fade-in-up-delay-2 { animation-delay: 0.2s; opacity: 0; }
 .fade-in-up-delay-3 { animation-delay: 0.3s; opacity: 0; }
-
-/* WhatsApp pulse */
-@keyframes wa-ping {
-  0% { transform: scale(1); opacity: 0.75; }
-  70%, 100% { transform: scale(1.5); opacity: 0; }
-}
-.wa-pulse { animation: wa-ping 2s cubic-bezier(0,0,0.2,1) infinite; }
 
 /* Accordion */
 .accordion-body {

@@ -12,7 +12,6 @@ const config: Config = {
         green: {
           primary: '#173F2B',
           deep: '#102D20',
-          wa: '#25D366',
         },
         orange: {
           cta: '#F28C28',

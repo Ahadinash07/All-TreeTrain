@@ -1,0 +1,541 @@
+{
+  "business": {
+    "company": "All Terrain Tree Service Inc.",
+    "phone": "(510) 500-2651",
+    "email": "",
+    "city": "Sacramento, CA",
+    "license": "1118520",
+    "logo": "/images/logo-badge.webp"
+  },
+  "seo": {
+    "siteUrl": "https://allterraintreeserviceinc.com",
+    "title": "Tree Service Sacramento CA | Tree Removal & Trimming",
+    "description": "Tree removal, trimming, stump grinding & 24/7 emergency tree service in Sacramento, Folsom & Roseville. Licensed & insured. Free estimates. Call {phone}.",
+    "keywords": "tree service Sacramento, tree service near me, tree removal Sacramento, tree removal near me, tree trimming Sacramento, tree trimming near me, tree pruning Sacramento, tree cutting service, stump grinding Sacramento, stump grinding near me, emergency tree service Sacramento, 24 hour tree service, storm damage tree removal, fallen tree removal, dead tree removal, large tree removal, oak tree trimming, pine tree removal, tree topping, tree debris hauling, free wood chips Sacramento, tree removal cost, free tree removal estimate, licensed tree service, residential tree service, commercial tree service, tree service Folsom, tree service Roseville, tree service Fair Oaks, tree service Carmichael, tree service Citrus Heights, tree service Auburn, tree service Grass Valley, tree service Placerville",
+    "ogTitle": "Tree Removal & Tree Trimming in Sacramento, CA | Free Estimates",
+    "ogDescription": "Professional tree removal, tree trimming and emergency tree service in Sacramento, CA. Free estimates. Call {phone}.",
+    "ogImage": "/images/hero-wide.webp",
+    "favicon": "/images/logo-badge.webp",
+    "allowIndexing": true,
+    "priceRange": "$$"
+  },
+  "tracking": {
+    "gtmId": "",
+    "ga4Id": "",
+    "googleAdsId": "",
+    "googleAdsLeadLabel": "",
+    "metaPixelId": "",
+    "googleSiteVerification": "",
+    "bingSiteVerification": "",
+    "facebookDomainVerification": ""
+  },
+  "leads": {
+    "recipientEmails": ""
+  },
+  "sections": {
+    "emergency": true,
+    "about": true,
+    "services": true,
+    "whyChooseUs": true,
+    "gallery": true,
+    "beforeAfter": true,
+    "serviceAreas": true,
+    "reviews": true,
+    "faq": true,
+    "finalCta": true,
+    "mobileBar": true
+  },
+  "header": {
+    "links": [
+      {
+        "label": "Home",
+        "target": "home"
+      },
+      {
+        "label": "About",
+        "target": "about"
+      },
+      {
+        "label": "Services",
+        "target": "services"
+      },
+      {
+        "label": "Our Work",
+        "target": "gallery"
+      },
+      {
+        "label": "Service Areas",
+        "target": "service-areas"
+      },
+      {
+        "label": "Reviews",
+        "target": "reviews"
+      },
+      {
+        "label": "Contact",
+        "target": "contact"
+      }
+    ],
+    "button": "FREE ESTIMATE"
+  },
+  "hero": {
+    "eyebrow": "Tree Service in Sacramento, CA",
+    "title": "Professional",
+    "accent": "Tree Service",
+    "titleEnd": "You Can Trust.",
+    "text": "Tree removal, tree trimming, pruning, stump grinding and 24/7 emergency tree service for homes and businesses in Sacramento and nearby cities.",
+    "button": "GET FREE ESTIMATE",
+    "image": "/images/tree-0646.webp",
+    "alt": "All Terrain arborist climbing a tree above a Sacramento home during a tree removal",
+    "chips": [
+      "Licensed",
+      "Insured",
+      "Bonded"
+    ],
+    "stats": [
+      {
+        "value": "FREE",
+        "label": "Estimate Visits"
+      },
+      {
+        "value": "24/7",
+        "label": "Emergency Service"
+      },
+      {
+        "value": "9",
+        "label": "Cities Served"
+      },
+      {
+        "value": "LIC",
+        "label": "#{license}"
+      }
+    ]
+  },
+  "emergency": {
+    "title": "24/7 Emergency Tree Service — Storm Damage? Fallen Tree?",
+    "text": "We respond fast.",
+    "button": "CALL NOW"
+  },
+  "about": {
+    "eyebrow": "Who We Are",
+    "title": "Sacramento's Trusted",
+    "accent": "Tree Experts",
+    "text": "All Terrain Tree Service Inc. serves homeowners and businesses across Sacramento and nearby communities. From routine trimming to large tree removal and 24/7 emergency response, our crew handles it safely and cleans up when the job is done.",
+    "text2": "Our estimate visits are completely free. Call or text any time to book yours.",
+    "benefits": [
+      "Free estimate visits",
+      "Residential & commercial projects",
+      "Complete cleanup & hauling",
+      "Licensed, insured & bonded",
+      "24/7 emergency availability",
+      "Large & small projects"
+    ],
+    "image": "/images/tree-0629.webp",
+    "alt": "All Terrain crew member cutting a tree trunk with a chainsaw",
+    "secondImage": "/images/tree-0466.webp",
+    "secondAlt": "Tree service crew with wood chipper and debris cleanup",
+    "badgeText": "Licensed · Insured · Bonded",
+    "badgeValue": "LIC #{license}",
+    "button": "GET FREE ESTIMATE",
+    "secondButton": "VIEW SERVICES"
+  },
+  "services": {
+    "eyebrow": "What We Do",
+    "title": "Sacramento Tree Care",
+    "accent": "Services",
+    "text": "From tree removal and trimming to stump grinding and emergency calls, one local crew handles it.",
+    "items": [
+      {
+        "title": "Tree Removal",
+        "text": "Safe removal of dead, leaning, hazardous or large trees, including oak, pine and cedar. Rigged and lowered piece by piece when space is tight.",
+        "image": "/images/tree-0646.webp",
+        "alt": "Arborist removing a tall tree beside a house",
+        "position": "50% 30%",
+        "badge": ""
+      },
+      {
+        "title": "Tree Trimming",
+        "text": "Tree trimming that clears branches from your roof, fence and power lines and keeps trees healthy.",
+        "image": "/images/tree-0629.webp",
+        "alt": "Crew member cutting a trunk with a chainsaw",
+        "position": "40% 45%",
+        "badge": ""
+      },
+      {
+        "title": "Tree Pruning",
+        "text": "Selective pruning to shape growth, thin heavy canopies, remove dead wood and reduce storm risk.",
+        "image": "/images/tree-0646.webp",
+        "alt": "Tree climber pruning at height",
+        "position": "55% 60%",
+        "badge": ""
+      },
+      {
+        "title": "Stump Grinding",
+        "text": "Stump grinding after a tree removal, or for old stumps left in your yard.",
+        "image": "/images/stump-grind.webp",
+        "alt": "Stump grinding service in Sacramento",
+        "position": "45% 60%",
+        "badge": ""
+      },
+      {
+        "title": "Emergency Service",
+        "text": "24/7 emergency tree removal for fallen trees, broken limbs and storm damage.",
+        "image": "/images/tree-0466.webp",
+        "alt": "Crew clearing storm debris with a wood chipper",
+        "position": "40% 40%",
+        "badge": "24/7"
+      },
+      {
+        "title": "Cleanup & Hauling",
+        "text": "Brush chipping, log removal and tree debris hauling so your property is left clean.",
+        "image": "/images/tree-0650.webp",
+        "alt": "All Terrain dump truck unloading wood chips",
+        "position": "50% 35%",
+        "badge": ""
+      },
+      {
+        "title": "Wood Chips & Logs",
+        "text": "Ask about wood chips or logs from your job for mulch, landscaping or firewood.",
+        "image": "/images/tree-0650.webp",
+        "alt": "Pile of fresh wood chips from a tree job",
+        "position": "15% 70%",
+        "badge": ""
+      }
+    ],
+    "linkText": "Get a Quote",
+    "ctaTitle": "Ready to get started?",
+    "ctaText": "Free estimate visits, call or text any time.",
+    "button": "GET FREE ESTIMATE"
+  },
+  "whyChooseUs": {
+    "eyebrow": "Why All Terrain",
+    "title": "The Difference Is",
+    "accent": "In The Details",
+    "text": "We built our reputation one job at a time, earning the trust of Sacramento homeowners and businesses through consistent quality, honest pricing and exceptional service.",
+    "items": [
+      {
+        "title": "Free Estimates",
+        "text": "No charge, no pressure. We come to you, assess the job, and give you a clear upfront price.",
+        "icon": "check"
+      },
+      {
+        "title": "All Project Sizes",
+        "text": "From a single tree in your backyard to large commercial lots — we have the crew and equipment for it.",
+        "icon": "expand"
+      },
+      {
+        "title": "24/7 Availability",
+        "text": "Storms don't keep business hours. Our emergency team is on-call around the clock, every day.",
+        "icon": "clock"
+      },
+      {
+        "title": "Complete Cleanup",
+        "text": "We don't just cut — we haul every branch, log and chip away. Your property stays spotless.",
+        "icon": "home"
+      },
+      {
+        "title": "Residential & Commercial",
+        "text": "We serve homeowners, HOAs, property managers and commercial businesses throughout Sacramento.",
+        "icon": "building"
+      },
+      {
+        "title": "Licensed, Insured & Bonded",
+        "text": "California contractor license #{license}. Your property and our crew are protected on every job.",
+        "icon": "shield"
+      }
+    ]
+  },
+  "gallery": {
+    "eyebrow": "Our Work",
+    "title": "Real Jobs,",
+    "accent": "Real Crew",
+    "text": "Photos from our own tree removal and trimming jobs around Sacramento. Tap any photo to enlarge.",
+    "photos": [
+      {
+        "image": "/images/tree-0646.webp",
+        "alt": "Arborist climbing a tree to remove it above a Sacramento home",
+        "position": "50% 30%"
+      },
+      {
+        "image": "/images/tree-0629.webp",
+        "alt": "Crew member cutting a tree trunk with a chainsaw",
+        "position": "45% 50%"
+      },
+      {
+        "image": "/images/tree-0466.webp",
+        "alt": "All Terrain crew clearing debris next to a wood chipper",
+        "position": "40% 40%"
+      },
+      {
+        "image": "/images/tree-0650.webp",
+        "alt": "All Terrain truck unloading fresh wood chips",
+        "position": "50% 35%"
+      },
+      {
+        "image": "/images/cedar-climb.webp",
+        "alt": "Climber taking down a large Deodar Cedar trunk while the ground crew holds the rope",
+        "position": "35% 50%"
+      },
+      {
+        "image": "/images/oak-home.webp",
+        "alt": "Large oak trimmed away from a home",
+        "position": "50% 40%"
+      },
+      {
+        "image": "/images/cedar-cut.webp",
+        "alt": "Crew cutting a felled Deodar Cedar trunk into sections",
+        "position": "50% 60%"
+      },
+      {
+        "image": "/images/stump-grind.webp",
+        "alt": "Crew member grinding a stump after a tree removal",
+        "position": "45% 60%"
+      }
+    ]
+  },
+  "beforeAfter": {
+    "eyebrow": "Before & After",
+    "title": "See the",
+    "accent": "Difference",
+    "text": "Drag the handle to compare.",
+    "pairs": [
+      {
+        "title": "Bradford Pear: trimming & pruning",
+        "before": "/images/pear-before.webp",
+        "after": "/images/pear-after.webp",
+        "sideBySide": false
+      },
+      {
+        "title": "Sycamore: trimming & pruning",
+        "before": "/images/sycamore-before.webp",
+        "after": "/images/sycamore-after.webp",
+        "sideBySide": false
+      },
+      {
+        "title": "Camphor: trimming & pruning",
+        "before": "/images/camphor-before.webp",
+        "after": "/images/camphor-after.webp",
+        "sideBySide": false
+      },
+      {
+        "title": "Buddhist Pines: topping",
+        "before": "/images/pine-before.webp",
+        "after": "/images/pine-after.webp",
+        "sideBySide": true
+      }
+    ]
+  },
+  "serviceAreas": {
+    "eyebrow": "Where We Work",
+    "title": "Serving Sacramento",
+    "accent": "& Surrounding Areas",
+    "text": "Tree removal, tree trimming and stump grinding in Sacramento, Folsom, Roseville, Fair Oaks, Carmichael, Citrus Heights, Auburn, Grass Valley and Placerville. Not sure if we cover your area? Give us a call.",
+    "areas": [
+      "Sacramento",
+      "Folsom",
+      "Roseville",
+      "Fair Oaks",
+      "Carmichael",
+      "Citrus Heights",
+      "Auburn",
+      "Grass Valley",
+      "Placerville"
+    ],
+    "note": "* Additional areas available. Call to confirm coverage for your location.",
+    "button": "CALL {phone}"
+  },
+  "reviews": {
+    "eyebrow": "Reviews",
+    "title": "See What Sacramento",
+    "accent": "Is Saying",
+    "text": "Don't take our word for it. Read what our customers have shared about their experience with All Terrain Tree Service on Google.",
+    "url": "https://g.page/r/CZNm4CKL-5p2EAE/review",
+    "button": "SEE OUR GOOGLE REVIEWS",
+    "cards": [
+      {
+        "title": "Free Estimate Visits",
+        "text": "We come to you, look at the job and give you a clear price. No charge."
+      },
+      {
+        "title": "Licensed, Insured & Bonded",
+        "text": "California contractor license #{license}, so you and your property are protected."
+      },
+      {
+        "title": "Cleanup Included",
+        "text": "We chip and haul away debris so your yard is left clean."
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Tree Service Questions",
+    "text": "Can't find your answer? Call us at",
+    "items": [
+      {
+        "question": "Do you offer free estimates?",
+        "answer": "Yes — we provide free, no-obligation estimates for all jobs. We come to your property, assess the work needed and give you a clear price upfront. No hidden fees."
+      },
+      {
+        "question": "Are you licensed and insured?",
+        "answer": "Yes. {company} is licensed, insured and bonded. Our contractor license number is {license}."
+      },
+      {
+        "question": "Do you offer emergency tree service?",
+        "answer": "Yes. We're available 24/7 for emergency situations — fallen trees, storm damage, trees threatening structures or utilities. Call {phone} anytime."
+      },
+      {
+        "question": "What areas do you serve?",
+        "answer": "We serve Sacramento, Folsom, Roseville, Fair Oaks, Carmichael, Citrus Heights, Auburn, Grass Valley, Placerville and surrounding communities. Call to confirm coverage for your location."
+      },
+      {
+        "question": "Do you clean up after the job?",
+        "answer": "Absolutely. We haul away all debris — branches, logs, chips — and leave your property looking clean. Full cleanup is included in every job unless you request the wood or chips."
+      },
+      {
+        "question": "Can I get free wood chips or logs from my project?",
+        "answer": "Yes! If we're chipping wood from your property, you're welcome to request the chips for mulching or the logs for firewood. Just let us know when you book."
+      },
+      {
+        "question": "How much does tree removal cost?",
+        "answer": "Tree removal cost depends on tree height and trunk size, location, access, nearby structures and cleanup. We give you a clear price at a free on-site estimate. Call {phone}."
+      },
+      {
+        "question": "How soon can you schedule service?",
+        "answer": "Call or text us at {phone} and we will book your free estimate visit. For emergencies we are available 24/7."
+      },
+      {
+        "question": "Do you offer stump grinding?",
+        "answer": "Yes. We grind stumps after a removal and can also take care of old stumps. Call {phone} for a free estimate."
+      },
+      {
+        "question": "Do I need a permit to remove a tree in Sacramento?",
+        "answer": "Some trees, including many native oaks and large trees, are protected by city or county rules and need a permit. Ask us during your free estimate, and check with your city or county before removal."
+      },
+      {
+        "question": "Can you remove a fallen tree or broken branch after a storm?",
+        "answer": "Yes. We offer 24/7 emergency tree service for fallen trees, hanging limbs and storm damage. If power lines are involved, stay clear and call your utility first."
+      }
+    ]
+  },
+  "contact": {
+    "eyebrow": "Get In Touch",
+    "title": "Request Your",
+    "accent": "Free Estimate",
+    "text": "Tell us about your project and we'll schedule a free on-site visit. No obligation, no pressure — just an honest assessment and clear pricing.",
+    "callLabel": "Call Anytime",
+    "serviceOptions": [
+      "Tree Removal",
+      "Tree Trimming",
+      "Tree Pruning",
+      "Emergency Service",
+      "Stump Grinding",
+      "Cleanup & Hauling",
+      "Other"
+    ],
+    "nameLabel": "Full Name",
+    "namePlaceholder": "John Smith",
+    "phoneLabel": "Phone Number",
+    "phonePlaceholder": "(916) 555-0100",
+    "emailLabel": "Email (optional)",
+    "emailPlaceholder": "john@example.com",
+    "cityLabel": "City / ZIP",
+    "cityPlaceholder": "Sacramento, CA",
+    "serviceLabel": "Service Needed",
+    "servicePlaceholder": "Select a service...",
+    "messageLabel": "Describe Your Project",
+    "messagePlaceholder": "Tell us about your trees — number of trees, approximate size, any concerns...",
+    "button": "GET MY FREE ESTIMATE",
+    "errorMessage": "Something went wrong. Please call us directly at {phone}.",
+    "consent": "By submitting this form you agree to be contacted about your request."
+  },
+  "finalCta": {
+    "eyebrow": "Sacramento, CA",
+    "title": "Let's Take Care of Your",
+    "accent": "Trees Today.",
+    "text": "Free estimate visits. Licensed, insured and bonded. Call or text any time.",
+    "button": "GET FREE ESTIMATE",
+    "image": "/images/hero-wide.webp",
+    "alt": "All Terrain crew member at work with a wood chipper"
+  },
+  "footer": {
+    "text": "Professional tree removal, trimming, and emergency service throughout Sacramento and surrounding communities.",
+    "linksTitle": "Quick Links",
+    "links": [
+      {
+        "label": "About",
+        "target": "about"
+      },
+      {
+        "label": "Services",
+        "target": "services"
+      },
+      {
+        "label": "Gallery",
+        "target": "gallery"
+      },
+      {
+        "label": "Service Areas",
+        "target": "service-areas"
+      },
+      {
+        "label": "Reviews",
+        "target": "reviews"
+      },
+      {
+        "label": "FAQ",
+        "target": "faq"
+      },
+      {
+        "label": "Contact",
+        "target": "contact"
+      }
+    ],
+    "servicesTitle": "Services",
+    "areasTitle": "Service Areas",
+    "copyright": "© {year} {company} All Rights Reserved.",
+    "badge": "Licensed, Insured & Bonded",
+    "privacyLabel": "Privacy Policy"
+  },
+  "mobileBar": {
+    "callLabel": "CALL",
+    "quoteLabel": "FREE QUOTE"
+  },
+  "thankYou": {
+    "title": "Thank You!",
+    "text": "Your request has been received. Our team will contact you to schedule your free estimate.",
+    "note": "Need help right away? Call us now.",
+    "button": "CALL {phone}",
+    "homeButton": "BACK TO HOME"
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "updated": "December 7, 2026",
+    "intro": "{company} (\"we\", \"us\") respects your privacy. This policy explains what we collect on this website and how we use it.",
+    "sections": [
+      {
+        "heading": "Information we collect",
+        "body": "When you submit the estimate form we collect your name, phone number, email address (if given), city or ZIP, the service you need and your message. If you call or message us, we receive your phone number and what you tell us."
+      },
+      {
+        "heading": "How we use it",
+        "body": "We use this information to respond to your request, prepare estimates, schedule and perform work, and keep business records."
+      },
+      {
+        "heading": "Cookies and advertising",
+        "body": "This site may use cookies and similar technologies from services such as Google Analytics, Google Ads, Google Tag Manager and Meta Pixel to measure visits and advertising results. You can block or delete cookies in your browser settings."
+      },
+      {
+        "heading": "Who we share it with",
+        "body": "We share information only with service providers that help us run the business and this website, such as email delivery, hosting, analytics and advertising providers, or when the law requires it. We do not sell your personal information for money."
+      },
+      {
+        "heading": "Your choices",
+        "body": "You can ask us to access, correct or delete your personal information. California residents may have additional rights under state privacy law."
+      },
+      {
+        "heading": "Contact us",
+        "body": "Questions about this policy? Call {phone}."
+      }
+    ]
+  }
+}

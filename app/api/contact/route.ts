@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { readRawContent } from '@/lib/content'
 
 export const runtime = 'nodejs'
 
@@ -39,7 +40,8 @@ export async function POST(request: NextRequest) {
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
     const apiKey = process.env.RESEND_API_KEY
-    const to = process.env.LEAD_TO_EMAIL
+    // Recipients set in /admin take priority over the server setting.
+    const to = (await readRawContent()).leads.recipientEmails.trim() || process.env.LEAD_TO_EMAIL
     const from = process.env.LEAD_FROM_EMAIL || 'All Terrain Leads <onboarding@resend.dev>'
 
     if (!apiKey || !to) {
