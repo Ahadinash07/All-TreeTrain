@@ -1,16 +1,10 @@
 import 'server-only'
 import { randomBytes } from 'crypto'
 import { promises as fs } from 'fs'
-import os from 'os'
 import path from 'path'
-import { hasBlob, mutateBlobJson, readBlobJson, writeBlobJson } from './blob'
 import { DATA_DIR } from './content'
 
-const FALLBACK_DIR = path.join(os.tmpdir(), 'all-terrain-data')
-const BLOB_LEADS_PATH = 'data/leads.json'
-let activeDir = DATA_DIR
-
-export const LEADS_FILE = () => path.join(activeDir, 'leads.json')
+export const LEADS_FILE = path.join(DATA_DIR, 'leads.json')
 export const RETENTION_DAYS = 30
 const RETENTION_MS = RETENTION_DAYS * 24 * 60 * 60 * 1000
 const MAX_LEADS = 10_000
@@ -74,32 +68,17 @@ export function sanitizeAttribution(raw: unknown): Attribution {
   }
 }
 
-// Serialize local disk writes so concurrent form submissions never race.
-let diskLock: Promise<unknown> = Promise.resolve()
-function withDiskLock<T>(fn: () => Promise<T>): Promise<T> {
-  const next = diskLock.catch(() => {}).then(fn)
-  diskLock = next
+// Serialize writes so concurrent form submissions never race or corrupt leads.json.
+let writeLock: Promise<unknown> = Promise.resolve()
+function withLock<T>(fn: () => Promise<T>): Promise<T> {
+  const next = writeLock.catch(() => {}).then(fn)
+  writeLock = next
   return next
-}
-
-async function ensureWritableDir(): Promise<string> {
-  try {
-    await fs.mkdir(activeDir, { recursive: true })
-    return activeDir
-  } catch (e) {
-    const code = (e as NodeJS.ErrnoException).code
-    if (activeDir !== FALLBACK_DIR && (code === 'ENOENT' || code === 'EROFS' || code === 'EACCES' || code === 'EPERM')) {
-      activeDir = FALLBACK_DIR
-      await fs.mkdir(activeDir, { recursive: true })
-      return activeDir
-    }
-    throw e
-  }
 }
 
 async function readLocalLeads(): Promise<Lead[]> {
   try {
-    const parsed = JSON.parse(await fs.readFile(LEADS_FILE(), 'utf8'))
+    const parsed = JSON.parse(await fs.readFile(LEADS_FILE, 'utf8'))
     return Array.isArray(parsed) ? parsed : []
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== 'ENOENT') console.error('Could not read leads.json', e)
@@ -108,10 +87,9 @@ async function readLocalLeads(): Promise<Lead[]> {
 }
 
 async function writeLocalLeads(items: Lead[]): Promise<void> {
-  await ensureWritableDir()
-  const file = LEADS_FILE()
-  await fs.writeFile(`${file}.tmp`, JSON.stringify(items, null, 2))
-  await fs.rename(`${file}.tmp`, file)
+  await fs.mkdir(DATA_DIR, { recursive: true })
+  await fs.writeFile(`${LEADS_FILE}.tmp`, JSON.stringify(items, null, 2))
+  await fs.rename(`${LEADS_FILE}.tmp`, LEADS_FILE)
 }
 
 function pruneExpired(items: Lead[], now = Date.now()) {
@@ -126,14 +104,7 @@ function pruneExpired(items: Lead[], now = Date.now()) {
 }
 
 export async function readLeads(): Promise<{ leads: Lead[]; prunedCount: number }> {
-  if (hasBlob()) {
-    const { data, etag } = await readBlobJson<Lead[]>(BLOB_LEADS_PATH)
-    const raw = Array.isArray(data) ? data : []
-    const { kept, pruned } = pruneExpired(raw)
-    if (pruned > 0) await writeBlobJson(BLOB_LEADS_PATH, kept, etag).catch(() => {})
-    return { leads: kept, prunedCount: pruned }
-  }
-  return withDiskLock(async () => {
+  return withLock(async () => {
     const raw = await readLocalLeads()
     const { kept, pruned } = pruneExpired(raw)
     if (pruned > 0) await writeLocalLeads(kept)
@@ -147,14 +118,7 @@ export async function addLead(input: Omit<Lead, 'id' | 'createdAt'>): Promise<Le
     id: `lead_${Date.now()}_${randomBytes(4).toString('hex')}`,
     createdAt: new Date().toISOString(),
   }
-  if (hasBlob()) {
-    await mutateBlobJson<Lead[]>(BLOB_LEADS_PATH, [], (current) => {
-      const { kept } = pruneExpired(Array.isArray(current) ? current : [])
-      return [lead, ...kept].slice(0, MAX_LEADS)
-    })
-    return lead
-  }
-  return withDiskLock(async () => {
+  return withLock(async () => {
     const raw = await readLocalLeads()
     const { kept } = pruneExpired(raw)
     const next = [lead, ...kept].slice(0, MAX_LEADS)
@@ -164,13 +128,7 @@ export async function addLead(input: Omit<Lead, 'id' | 'createdAt'>): Promise<Le
 }
 
 export async function deleteLead(id: string): Promise<Lead[]> {
-  if (hasBlob()) {
-    return mutateBlobJson<Lead[]>(BLOB_LEADS_PATH, [], (current) => {
-      const { kept } = pruneExpired(Array.isArray(current) ? current : [])
-      return kept.filter((l) => l.id !== id)
-    })
-  }
-  return withDiskLock(async () => {
+  return withLock(async () => {
     const raw = await readLocalLeads()
     const { kept } = pruneExpired(raw)
     const next = kept.filter((l) => l.id !== id)
@@ -180,17 +138,7 @@ export async function deleteLead(id: string): Promise<Lead[]> {
 }
 
 export async function clearLeads(scope: 'all' | 'expired'): Promise<Lead[]> {
-  if (hasBlob()) {
-    if (scope === 'all') {
-      await mutateBlobJson<Lead[]>(BLOB_LEADS_PATH, [], () => [])
-      return []
-    }
-    return mutateBlobJson<Lead[]>(BLOB_LEADS_PATH, [], (current) => {
-      const { kept } = pruneExpired(Array.isArray(current) ? current : [])
-      return kept
-    })
-  }
-  return withDiskLock(async () => {
+  return withLock(async () => {
     if (scope === 'all') {
       await writeLocalLeads([])
       return []

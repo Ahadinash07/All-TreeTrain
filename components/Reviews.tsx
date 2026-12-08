@@ -20,10 +20,20 @@ export default function Reviews({ data }: { data: Content['reviews'] }) {
             <p className="text-[#6B7280] text-lg leading-relaxed mb-7">
               {data.text}
             </p>
-            <a href={safeUrl(data.url)} target="_blank" rel="noopener noreferrer" onClick={() => track('cta_click', { location: 'yelp_reviews' })} className="btn-dark" aria-label="Read our Yelp reviews (opens in a new tab)">
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" className="text-[#F28C28]" fill="#F28C28" /></svg>
-              {data.button}
-            </a>
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
+              {data.url && data.button && (
+                <a href={safeUrl(data.url)} target="_blank" rel="noopener noreferrer" onClick={() => track('cta_click', { location: 'google_reviews' })} className="btn-dark" aria-label="Read our Google reviews (opens in a new tab)">
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#F28C28" /></svg>
+                  {data.button}
+                </a>
+              )}
+              {data.yelpUrl && data.yelpButton && (
+                <a href={safeUrl(data.yelpUrl)} target="_blank" rel="noopener noreferrer" onClick={() => track('cta_click', { location: 'yelp_reviews' })} className="btn-outline-green" aria-label="Read our Yelp reviews (opens in a new tab)">
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#F28C28" /></svg>
+                  {data.yelpButton}
+                </a>
+              )}
+            </div>
           </div>
         </Reveal>
 

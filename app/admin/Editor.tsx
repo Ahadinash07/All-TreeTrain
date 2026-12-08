@@ -128,11 +128,9 @@ function Field({ name, value, schema, onChange }: { name: string; value: any; sc
 export default function Editor({
   initial,
   initialLeads,
-  storageMode,
 }: {
   initial: Content
   initialLeads: Lead[]
-  storageMode: 'blob' | 'ephemeral' | 'disk'
 }) {
   const [mode, setMode] = useState<'leads' | 'content'>('leads')
   const [leads, setLeads] = useState<Lead[]>(initialLeads)
@@ -196,7 +194,6 @@ export default function Editor({
         <div className="max-w-7xl mx-auto p-4">
           <LeadsPanel
             leads={leads}
-            storageMode={storageMode}
             onChange={(nextLeads) => setLeads(nextLeads)}
           />
         </div>

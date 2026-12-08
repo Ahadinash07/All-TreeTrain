@@ -1,20 +1,13 @@
 import 'server-only'
 import { promises as fs } from 'fs'
-import os from 'os'
 import path from 'path'
 import { cache } from 'react'
 import defaults from '@/content/default.json'
-import { hasBlob, readBlobJson, writeBlobJson } from './blob'
-
-const BLOB_CONTENT_PATH = 'data/content.json'
 
 export type Content = typeof defaults
 
 // Live data (edited from /admin) is kept outside the build, so changes show up without rebuilding.
-// Serverless hosts like Vercel have a read-only /var/task root, so fall back to /tmp there.
-export const DATA_DIR =
-  process.env.DATA_DIR ||
-  (process.env.VERCEL ? path.join(os.tmpdir(), 'all-terrain-data') : path.join(process.cwd(), 'data'))
+export const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), 'data')
 export const UPLOAD_DIR = path.join(DATA_DIR, 'uploads')
 const FILE = path.join(DATA_DIR, 'content.json')
 
@@ -37,15 +30,6 @@ function conform(value: any, def: any): any {
 }
 
 export async function readRawContent(): Promise<Content> {
-  if (hasBlob()) {
-    try {
-      const { data } = await readBlobJson<unknown>(BLOB_CONTENT_PATH)
-      if (data) return conform(data, defaults)
-    } catch (e) {
-      console.error('Could not read content.json from Blob, using defaults', e)
-    }
-    return defaults
-  }
   try {
     return conform(JSON.parse(await fs.readFile(FILE, 'utf8')), defaults)
   } catch (e) {
@@ -56,10 +40,6 @@ export async function readRawContent(): Promise<Content> {
 
 export async function writeContent(input: unknown) {
   const next = conform(input, defaults)
-  if (hasBlob()) {
-    await writeBlobJson(BLOB_CONTENT_PATH, next)
-    return next
-  }
   await fs.mkdir(path.join(DATA_DIR, 'backups'), { recursive: true })
   await fs.copyFile(FILE, path.join(DATA_DIR, 'backups', `content-${Date.now()}.json`)).catch(() => {})
   const old = (await fs.readdir(path.join(DATA_DIR, 'backups'))).sort().slice(0, -20)

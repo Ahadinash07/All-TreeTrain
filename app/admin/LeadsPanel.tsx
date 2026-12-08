@@ -48,11 +48,9 @@ function daysLeft(iso: string) {
 
 export default function LeadsPanel({
   leads,
-  storageMode,
   onChange,
 }: {
   leads: Lead[]
-  storageMode: 'blob' | 'ephemeral' | 'disk'
   onChange: (nextLeads: Lead[]) => void
 }) {
   const [search, setSearch] = useState('')
@@ -153,10 +151,7 @@ export default function LeadsPanel({
         <div>
           <h2 className="text-lg font-black font-heading text-[#060E09]">Captured Leads</h2>
           <p className="text-xs text-gray-600 mt-0.5">
-            {storageMode === 'blob'
-              ? 'Stored as private JSON (`data/leads.json`) in Vercel Blob.'
-              : 'Stored in JSON (`data/leads.json`).'}{' '}
-            Leads older than {RETENTION_DAYS} days are automatically deleted.
+            Stored in JSON (<code>data/leads.json</code>). Leads older than {RETENTION_DAYS} days are automatically deleted.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -168,12 +163,6 @@ export default function LeadsPanel({
           </a>
         </div>
       </div>
-
-      {storageMode === 'ephemeral' && (
-        <div role="alert" className="bg-amber-50 border border-amber-300 text-amber-950 p-4 text-xs leading-relaxed">
-          <strong>Vercel Blob Not Active Yet:</strong> Connect your Blob store to this project (or set <code>BLOB_STORE_ID</code> / <code>BLOB_READ_WRITE_TOKEN</code>) and <strong>Redeploy</strong> in Vercel so leads persist in <code>data/leads.json</code>.
-        </div>
-      )}
 
       {notice && <p role="status" className="text-xs font-semibold text-[#173F2B] bg-white px-4 py-2 border border-gray-200">{notice}</p>}
 

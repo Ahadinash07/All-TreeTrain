@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { isLoggedIn, sameOrigin } from '@/lib/auth'
-import { hasBlob } from '@/lib/blob'
 import {
   RETENTION_DAYS,
   clearLeads,
@@ -32,7 +31,6 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     leads,
     retentionDays: RETENTION_DAYS,
-    storageMode: hasBlob() ? 'blob' : process.env.VERCEL ? 'ephemeral' : 'disk',
     pruned: prunedCount,
   })
 }

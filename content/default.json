@@ -349,9 +349,11 @@
     "eyebrow": "Reviews",
     "title": "See What Sacramento",
     "accent": "Is Saying",
-    "text": "Don't take our word for it. Read what our customers have shared about their experience with All Terrain Tree Service on Yelp.",
-    "url": "https://yelp.to/WgJGffoGKN",
-    "button": "SEE OUR YELP REVIEWS",
+    "text": "Don't take our word for it. Read what our customers have shared about their experience with All Terrain Tree Service on Google and Yelp.",
+    "url": "https://g.page/r/CZNm4CKL-5p2EAE/review",
+    "button": "SEE OUR GOOGLE REVIEWS",
+    "yelpUrl": "https://yelp.to/WgJGffoGKN",
+    "yelpButton": "SEE OUR YELP REVIEWS",
     "cards": [
       {
         "title": "Free Estimate Visits",
