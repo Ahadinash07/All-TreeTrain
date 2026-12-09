@@ -10,6 +10,18 @@ const nextConfig = {
   compress: true,
   async redirects() {
     return [
+      {
+        source: '/',
+        has: [{ type: 'host', value: 'www.allterraintreeserviceinc.com' }],
+        destination: 'https://allterraintreeserviceinc.com/',
+        permanent: true,
+      },
+      {
+        source: '/:path+',
+        has: [{ type: 'host', value: 'www.allterraintreeserviceinc.com' }],
+        destination: 'https://allterraintreeserviceinc.com/:path+',
+        permanent: true,
+      },
       { source: '/index.html', destination: '/', permanent: true },
       { source: '/index.php', destination: '/', permanent: true },
       { source: '/home', destination: '/', permanent: true },
