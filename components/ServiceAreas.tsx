@@ -1,11 +1,9 @@
-'use client'
 import type { Content } from '@/lib/content'
 import { telHref } from '@/lib/links'
-import { track } from '@/lib/track'
 
 export default function ServiceAreas({ business, data }: { business: Content['business']; data: Content['serviceAreas'] }) {
   return (
-    <section id="service-areas" className="section-pad bg-[#060E09]" aria-label="Service areas">
+    <section id="service-areas" className="section-pad cv-auto bg-[#060E09]" aria-label="Service areas">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           {/* Left */}
@@ -20,12 +18,12 @@ export default function ServiceAreas({ business, data }: { business: Content['bu
             </p>
             <a
               href={telHref(business.phone)}
-              onClick={() => track('phone_click', { location: 'service_areas' })}
+              data-track-phone="service_areas"
               className="btn-orange-lg"
               aria-label="Call to check service area coverage"
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/>
+                <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" />
               </svg>
               {data.button}
             </a>
@@ -41,7 +39,7 @@ export default function ServiceAreas({ business, data }: { business: Content['bu
                 >
                   <div className="flex items-center gap-2.5">
                     <svg className="w-4 h-4 text-[#F28C28] flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
                     </svg>
                     <span className="text-white/70 group-hover:text-white text-sm font-semibold transition-colors">
                       {area}

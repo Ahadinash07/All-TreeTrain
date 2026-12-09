@@ -6,5 +6,9 @@ export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const url = baseUrl((await getContent()).seo.siteUrl)
-  return [{ url }, { url: `${url}/privacy-policy` }]
+  const now = new Date()
+  return [
+    { url: `${url}/`, lastModified: now, changeFrequency: 'weekly', priority: 1 },
+    { url: `${url}/privacy-policy`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
+  ]
 }

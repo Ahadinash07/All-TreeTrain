@@ -1,18 +1,13 @@
-'use client'
 import type { Content } from '@/lib/content'
-import { goTo, goToEstimate } from '@/lib/links'
-import { track } from '@/lib/track'
 import Image from 'next/image'
-import Reveal from './Reveal'
 
 export default function About({ about }: { about: Content['about'] }) {
-
   return (
-    <section id="about" className="section-pad bg-white overflow-hidden" aria-label="About All Terrain Tree Service">
+    <section id="about" className="section-pad cv-auto bg-white overflow-hidden" aria-label="About All Terrain Tree Service">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
 
-          <Reveal>
+          <div className="reveal">
             <div className="relative max-w-md mx-auto lg:mx-0 pb-10 pr-8 sm:pr-12">
               <div className="relative aspect-[4/5] overflow-hidden">
                 <Image
@@ -37,9 +32,9 @@ export default function About({ about }: { about: Content['about'] }) {
                 <div className="text-lg font-black font-heading leading-tight mt-1">{about.badgeValue}</div>
               </div>
             </div>
-          </Reveal>
+          </div>
 
-          <Reveal delay={120}>
+          <div className="reveal" style={{ transitionDelay: '120ms' }}>
             <div className="eyebrow mb-4">{about.eyebrow}</div>
             <h2 className="h2-dark mb-6">
               {about.title}<br />
@@ -62,10 +57,10 @@ export default function About({ about }: { about: Content['about'] }) {
             </ul>
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <button onClick={() => { goToEstimate(); track('cta_click', { location: 'about' }) }} className="btn-orange">{about.button}</button>
-              <button onClick={() => { goTo('services'); track('cta_click', { location: 'about_services' }) }} className="btn-outline-green">{about.secondButton}</button>
+              <button type="button" data-scroll="estimate-form" data-track-cta="about" className="btn-orange">{about.button}</button>
+              <button type="button" data-scroll="services" data-track-cta="about_services" className="btn-outline-green">{about.secondButton}</button>
             </div>
-          </Reveal>
+          </div>
         </div>
       </div>
     </section>

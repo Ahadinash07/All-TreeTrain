@@ -8,7 +8,7 @@ export default function FAQ({ business, data }: { business: Content['business'];
   const [open, setOpen] = useState<number | null>(0)
 
   return (
-    <section id="faq" className="section-pad bg-white" aria-label="Frequently asked questions">
+    <section id="faq" className="section-pad cv-auto bg-white" aria-label="Frequently asked questions">
       <div className="max-w-3xl mx-auto px-5 sm:px-8">
         {/* Header */}
         <div className="text-center mb-14">

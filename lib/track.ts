@@ -138,6 +138,23 @@ export function captureAttribution(): ClientAttribution {
   return base
 }
 
+export function adChannel(a?: Partial<ClientAttribution> | null): string {
+  if (!a) return 'Direct'
+  if (a.gclid || a.gbraid || a.wbraid || a.gadSource) return 'Google Ads'
+  if (a.fbclid) return 'Meta Ads'
+  if (a.msclkid) return 'Microsoft Ads'
+  if (a.ttclid) return 'TikTok Ads'
+  if (a.utmSource) return a.utmMedium ? `${a.utmSource} / ${a.utmMedium}` : a.utmSource
+  if (a.referrer) {
+    try {
+      return `Referral (${new URL(a.referrer).hostname})`
+    } catch {
+      return 'Referral'
+    }
+  }
+  return 'Direct'
+}
+
 export function getAttribution(): ClientAttribution {
   if (typeof window === 'undefined') return { ...EMPTY_ATTR }
   return readStored() || captureAttribution()

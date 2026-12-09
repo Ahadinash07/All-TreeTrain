@@ -29,11 +29,20 @@ function conform(value: any, def: any): any {
   return typeof value === 'string' ? value.slice(0, 20000) : value
 }
 
+let cachedRaw: { file: string; mtimeMs: number; data: Content } | null = null
+
 export async function readRawContent(): Promise<Content> {
   try {
-    return conform(JSON.parse(await fs.readFile(FILE, 'utf8')), defaults)
+    const stat = await fs.stat(FILE)
+    if (cachedRaw && cachedRaw.file === FILE && cachedRaw.mtimeMs === stat.mtimeMs) {
+      return cachedRaw.data
+    }
+    const parsed = conform(JSON.parse(await fs.readFile(FILE, 'utf8')), defaults)
+    cachedRaw = { file: FILE, mtimeMs: stat.mtimeMs, data: parsed }
+    return parsed
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== 'ENOENT') console.error('Could not read content.json, using defaults', e)
+    cachedRaw = null
     return defaults
   }
 }
@@ -46,6 +55,8 @@ export async function writeContent(input: unknown) {
   await Promise.all(old.map((f) => fs.unlink(path.join(DATA_DIR, 'backups', f))))
   await fs.writeFile(`${FILE}.tmp`, JSON.stringify(next, null, 2))
   await fs.rename(`${FILE}.tmp`, FILE)
+  const stat = await fs.stat(FILE).catch(() => null)
+  cachedRaw = stat ? { file: FILE, mtimeMs: stat.mtimeMs, data: next } : null
   return next
 }
 

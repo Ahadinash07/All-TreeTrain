@@ -1,13 +1,10 @@
-'use client'
 import type { Content } from '@/lib/content'
-import { telHref, goToEstimate } from '@/lib/links'
-import { track } from '@/lib/track'
+import { telHref } from '@/lib/links'
 import Image from 'next/image'
 
 export default function FinalCTA({ business, data }: { business: Content['business']; data: Content['finalCta'] }) {
-
   return (
-    <section className="relative py-28 md:py-40 overflow-hidden bg-[#060E09]" aria-label="Final call to action">
+    <section className="relative cv-auto py-28 md:py-40 overflow-hidden bg-[#060E09]" aria-label="Final call to action">
       <Image
         src={data.image}
         alt={data.alt}
@@ -28,8 +25,8 @@ export default function FinalCTA({ business, data }: { business: Content['busine
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <button onClick={() => { goToEstimate(); track('cta_click', { location: 'final_cta' }) }} className="btn-orange-lg">{data.button}</button>
-          <a href={telHref(business.phone)} onClick={() => track('phone_click', { location: 'final_cta' })} className="btn-outline-white px-10 py-5 text-base">
+          <button type="button" data-scroll="estimate-form" data-track-cta="final_cta" className="btn-orange-lg">{data.button}</button>
+          <a href={telHref(business.phone)} data-track-phone="final_cta" className="btn-outline-white px-10 py-5 text-base">
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" /></svg>
             {business.phone}
           </a>

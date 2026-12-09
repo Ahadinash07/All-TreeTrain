@@ -8,6 +8,11 @@
 ## Admin
 Open `/admin` and log in with `ADMIN_PASSWORD`. Saved changes are live immediately; no rebuild.
 
+## Lead Emails
+Estimate form submissions are saved to `data/leads.json` and emailed to `allterraints@gmail.com` (editable in `/admin` under Leads -> Recipient Emails):
+- **Default (No credentials required)**: Sends directly via `https://formsubmit.co/ajax/<recipient>` from the form. On your first live form submission, click the one-time activation link sent to `allterraints@gmail.com` by FormSubmit.
+- **Optional Direct Server Delivery**: If `SMTP_HOST` (e.g. `smtp.hostinger.com`) or Linux `/usr/sbin/sendmail` is configured, `/api/contact` can deliver directly as a fallback.
+
 ## Hosting
 Admin changes and uploads are written to `data/` (or `DATA_DIR`). Use a host with a persistent disk
 (VPS, or a Node service with a mounted volume) and back that folder up. Serverless hosts such as

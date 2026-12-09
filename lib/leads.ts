@@ -3,6 +3,9 @@ import { randomBytes } from 'crypto'
 import { promises as fs } from 'fs'
 import path from 'path'
 import { DATA_DIR } from './content'
+import { adChannel } from './track'
+
+export { adChannel }
 
 export const LEADS_FILE = path.join(DATA_DIR, 'leads.json')
 export const RETENTION_DAYS = 30
@@ -39,6 +42,7 @@ export type Lead = {
   city: string
   service: string
   message: string
+  emailStatus?: 'sent' | 'failed' | 'unconfigured'
   attribution: Attribution
 }
 
@@ -150,23 +154,6 @@ export async function clearLeads(scope: 'all' | 'expired'): Promise<Lead[]> {
   })
 }
 
-/** Detect the ad platform label for display & CSV export. */
-export function adChannel(a: Attribution): string {
-  if (a.gclid || a.gbraid || a.wbraid || a.gadSource) return 'Google Ads'
-  if (a.fbclid) return 'Meta Ads'
-  if (a.msclkid) return 'Microsoft Ads'
-  if (a.ttclid) return 'TikTok Ads'
-  if (a.utmSource) return a.utmMedium ? `${a.utmSource} / ${a.utmMedium}` : a.utmSource
-  if (a.referrer) {
-    try {
-      return `Referral (${new URL(a.referrer).hostname})`
-    } catch {
-      return 'Referral'
-    }
-  }
-  return 'Direct'
-}
-
 // Neutralize spreadsheet formula injection while keeping normal phone numbers intact.
 function csvCell(value: unknown): string {
   let s = String(value ?? '')
@@ -186,6 +173,7 @@ export function leadsToCsv(leads: Lead[]): string {
     'City / ZIP',
     'Service',
     'Message',
+    'Email Status',
     'Channel',
     'Device',
     'UTM Source',
@@ -214,6 +202,7 @@ export function leadsToCsv(leads: Lead[]): string {
       l.city,
       l.service,
       l.message,
+      l.emailStatus || '',
       adChannel(a),
       a.device,
       a.utmSource,

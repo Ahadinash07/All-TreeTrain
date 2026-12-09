@@ -8,7 +8,10 @@ export async function POST(req: NextRequest) {
   const password = adminPassword()
   if (!password) return NextResponse.json({ error: 'Set ADMIN_PASSWORD (10+ characters) on the server first.' }, { status: 500 })
 
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown'
+  const ip =
+    req.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
+    req.headers.get('x-real-ip')?.trim() ||
+    'unknown'
   attempts = attempts.filter((a) => Date.now() - a.at < 15 * 60 * 1000)
   if (attempts.length >= 30 || attempts.filter((a) => a.ip === ip).length >= 5)
     return NextResponse.json({ error: 'Too many attempts. Try again in 15 minutes.' }, { status: 429 })

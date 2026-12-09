@@ -9,9 +9,14 @@ import Reveal from './Reveal'
 export default function Services({ data }: { data: Content['services'] }) {
   const services = data.items
   const [active, setActive] = useState(0)
+  const [visited, setVisited] = useState<number[]>([0])
+  const selectService = (i: number) => {
+    setActive(i)
+    setVisited((prev) => (prev.includes(i) ? prev : [...prev, i]))
+  }
 
   return (
-    <section id="services" className="section-pad bg-[#060E09]" aria-label="Tree services">
+    <section id="services" className="section-pad cv-auto bg-[#060E09]" aria-label="Tree services">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <Reveal className="max-w-2xl mb-14">
           <div className="eyebrow mb-4">{data.eyebrow}</div>
@@ -28,18 +33,20 @@ export default function Services({ data }: { data: Content['services'] }) {
           {/* Image panel */}
           <div className="hidden lg:block lg:sticky lg:top-28 lg:order-last">
             <div className="relative aspect-[4/5] overflow-hidden bg-[#0D2318]">
-              {services.map((s, i) => (
-                <Image
-                  key={s.title}
-                  src={s.image}
-                  alt={s.alt}
-                  fill
-                  sizes="(min-width: 1024px) 40vw, 100vw"
-                  loading={i === 0 ? 'eager' : 'lazy'}
-                  className={`object-cover transition-opacity duration-500 ${active === i ? 'opacity-100' : 'opacity-0'}`}
-                  style={{ objectPosition: s.position }}
-                />
-              ))}
+              {services.map((s, i) =>
+                visited.includes(i) ? (
+                  <Image
+                    key={s.title}
+                    src={s.image}
+                    alt={s.alt}
+                    fill
+                    sizes="(min-width: 1024px) 40vw, 100vw"
+                    loading="lazy"
+                    className={`object-cover transition-opacity duration-500 ${active === i ? 'opacity-100' : 'opacity-0'}`}
+                    style={{ objectPosition: s.position }}
+                  />
+                ) : null
+              )}
               <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#060E09]/80 to-transparent pointer-events-none" />
               <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between">
                 <span className="text-white font-black text-lg font-heading">{services[active]?.title}</span>
@@ -55,8 +62,8 @@ export default function Services({ data }: { data: Content['services'] }) {
               return (
                 <li key={s.title}>
                   <button
-                    onClick={() => { setActive(i); track('service_view', { location: 'services', label: s.title }) }}
-                    onMouseEnter={() => window.matchMedia('(min-width: 1024px)').matches && setActive(i)}
+                    onClick={() => { selectService(i); track('service_view', { location: 'services', label: s.title }) }}
+                    onMouseEnter={() => window.matchMedia('(min-width: 1024px)').matches && selectService(i)}
                     aria-expanded={open}
                     className="w-full text-left py-5 sm:py-6 flex items-start gap-5 group"
                   >

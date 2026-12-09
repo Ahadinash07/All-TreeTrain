@@ -1,26 +1,12 @@
 'use client'
 import { Fragment, useMemo, useState } from 'react'
 import type { Attribution, Lead } from '@/lib/leads'
+import { adChannel } from '@/lib/track'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const RETENTION_DAYS = 30
 
-function channelOf(a?: Attribution): string {
-  if (!a) return 'Direct'
-  if (a.gclid || a.gbraid || a.wbraid || a.gadSource) return 'Google Ads'
-  if (a.fbclid) return 'Meta Ads'
-  if (a.msclkid) return 'Microsoft Ads'
-  if (a.ttclid) return 'TikTok Ads'
-  if (a.utmSource) return a.utmMedium ? `${a.utmSource} / ${a.utmMedium}` : a.utmSource
-  if (a.referrer) {
-    try {
-      return `Referral (${new URL(a.referrer).hostname})`
-    } catch {
-      return 'Referral'
-    }
-  }
-  return 'Direct'
-}
+const channelOf = (a?: Attribution) => adChannel(a)
 
 function isPaid(a?: Attribution): boolean {
   if (!a) return false
@@ -250,6 +236,19 @@ export default function LeadsPanel({
                         <td className="py-3 pr-3 whitespace-nowrap text-xs">
                           <div className="font-semibold text-[#060E09]">{fmtDate(l.createdAt)}</div>
                           <div className="text-gray-400 mt-0.5">{daysLeft(l.createdAt)}d left</div>
+                          {l.emailStatus && (
+                            <span
+                              className={`inline-block mt-1 px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                                l.emailStatus === 'sent'
+                                  ? 'bg-green-100 text-[#173F2B]'
+                                  : l.emailStatus === 'failed'
+                                    ? 'bg-red-100 text-red-700'
+                                    : 'bg-gray-100 text-gray-600'
+                              }`}
+                            >
+                              {l.emailStatus === 'sent' ? 'Emailed' : l.emailStatus === 'failed' ? 'Email failed' : 'Not emailed'}
+                            </span>
+                          )}
                         </td>
                         <td className="py-3 pr-3">
                           <div className="font-bold text-[#060E09]">{l.name}</div>

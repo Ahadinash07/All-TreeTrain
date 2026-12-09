@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: seo.description,
     keywords: seo.keywords,
     openGraph: {
-      type: 'website', locale: 'en_US', url, siteName: business.company,
+      type: 'website', locale: 'en_US', url: `${url}/`, siteName: business.company,
       title: seo.ogTitle || seo.title, description: seo.ogDescription || seo.description,
       images: seo.ogImage ? [{ url: seo.ogImage, alt: business.company }] : [],
     },

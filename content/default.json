@@ -9,9 +9,9 @@
   },
   "seo": {
     "siteUrl": "https://allterraintreeserviceinc.com",
-    "title": "Tree Service Sacramento CA | Tree Removal & Trimming",
-    "description": "Tree removal, trimming, stump grinding & 24/7 emergency tree service in Sacramento, Folsom & Roseville. Licensed & insured. Free estimates. Call {phone}.",
-    "keywords": "tree service Sacramento, tree service near me, tree removal Sacramento, tree removal near me, tree trimming Sacramento, tree trimming near me, tree pruning Sacramento, tree cutting service, stump grinding Sacramento, stump grinding near me, emergency tree service Sacramento, 24 hour tree service, storm damage tree removal, fallen tree removal, dead tree removal, large tree removal, oak tree trimming, pine tree removal, tree topping, tree debris hauling, free wood chips Sacramento, tree removal cost, free tree removal estimate, licensed tree service, residential tree service, commercial tree service, tree service Folsom, tree service Roseville, tree service Fair Oaks, tree service Carmichael, tree service Citrus Heights, tree service Auburn, tree service Grass Valley, tree service Placerville",
+    "title": "Tree Service Sacramento CA | Removal, Trimming & Arborist",
+    "description": "Tree removal, trimming, stump grinding, arborist care & 24/7 emergency tree service in Sacramento, Folsom & Roseville. Free estimates. Call {phone}.",
+    "keywords": "tree service Sacramento, arborist Sacramento, certified arborist near me, tree health assessment, tree risk assessment, tree removal Sacramento, tree trimming Sacramento, tree pruning Sacramento, stump grinding Sacramento, emergency tree service Sacramento, 24 hour tree service, storm damage tree removal, fallen tree removal, oak tree trimming, pine tree removal, licensed tree service, tree service Folsom, tree service Roseville, tree service Fair Oaks, tree service Carmichael, tree service Citrus Heights, tree service Auburn, tree service Grass Valley, tree service Placerville",
     "ogTitle": "Tree Removal & Tree Trimming in Sacramento, CA | Free Estimates",
     "ogDescription": "Professional tree removal, tree trimming and emergency tree service in Sacramento, CA. Free estimates. Call {phone}.",
     "ogImage": "/images/hero-wide.webp",
@@ -31,12 +31,13 @@
     "facebookDomainVerification": ""
   },
   "leads": {
-    "recipientEmails": ""
+    "recipientEmails": "allterraints@gmail.com"
   },
   "sections": {
     "emergency": true,
     "about": true,
     "services": true,
+    "arboristServices": true,
     "whyChooseUs": true,
     "gallery": true,
     "beforeAfter": true,
@@ -207,6 +208,52 @@
     "ctaTitle": "Ready to get started?",
     "ctaText": "Free estimate visits, call or text any time.",
     "button": "GET FREE ESTIMATE"
+  },
+  "arboristServices": {
+    "eyebrow": "Professional Arborist Services",
+    "title": "Expert Arborists. Healthier Trees.",
+    "accent": "Safer Properties.",
+    "text": "Our experienced arborists are dedicated to maintaining the health, safety, and beauty of your trees. Whether you need a professional tree health assessment, expert pruning recommendations, or guidance on tree preservation, our team provides knowledgeable solutions tailored to your property’s needs.",
+    "text2": "At All Terrain Tree Service, we combine professional expertise, industry best practices, and a commitment to customer satisfaction to help keep your trees healthy and your property safe.",
+    "servicesTitle": "Our Arborist Services",
+    "items": [
+      {
+        "title": "Tree Health Assessments",
+        "text": "Professional evaluation of tree health, identifying diseases, pest infestations, decay, and structural concerns."
+      },
+      {
+        "title": "Tree Risk Assessments",
+        "text": "Identifying potentially hazardous trees, weak branches, structural defects, and other safety risks."
+      },
+      {
+        "title": "Tree Preservation & Care",
+        "text": "Expert recommendations to protect existing trees and maintain their long-term health."
+      },
+      {
+        "title": "Professional Tree Pruning",
+        "text": "Strategic pruning to improve tree structure, promote healthy growth, and remove dead or damaged branches."
+      },
+      {
+        "title": "Disease & Pest Identification",
+        "text": "Identifying common tree diseases and pest problems and recommending appropriate treatment options."
+      },
+      {
+        "title": "Tree Removal Recommendations",
+        "text": "Professional assessments to determine whether a tree can be preserved or requires removal due to safety or health concerns."
+      }
+    ],
+    "whyTitle": "Why Choose Our Arborists?",
+    "whyItems": [
+      "Knowledgeable tree care professionals",
+      "Personalized tree health recommendations",
+      "Focus on safety and proper tree maintenance",
+      "Commitment to preserving healthy trees",
+      "Reliable and professional service"
+    ],
+    "ctaTitle": "Need Professional Advice About Your Trees?",
+    "ctaText": "Let our team help you make the right decisions for your property’s trees.",
+    "button": "Schedule an Arborist Consultation",
+    "ctaNote": "Call us today or request a free estimate!"
   },
   "whyChooseUs": {
     "eyebrow": "Why All Terrain",
@@ -430,6 +477,7 @@
       "Tree Removal",
       "Tree Trimming",
       "Tree Pruning",
+      "Arborist Consultation",
       "Emergency Service",
       "Stump Grinding",
       "Cleanup & Hauling",
@@ -471,6 +519,10 @@
       {
         "label": "Services",
         "target": "services"
+      },
+      {
+        "label": "Arborist Services",
+        "target": "arborist-services"
       },
       {
         "label": "Gallery",

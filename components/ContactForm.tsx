@@ -1,14 +1,50 @@
 'use client'
 import type { Content } from '@/lib/content'
 import { telHref } from '@/lib/links'
-import { getAttribution, track } from '@/lib/track'
-import { useRef, useState } from 'react'
+import { adChannel, getAttribution, track } from '@/lib/track'
+import { useEffect, useRef, useState } from 'react'
 
-export default function ContactForm({ business, data }: { business: Content['business']; data: Content['contact'] }) {
+const DEFAULT_LEAD_EMAIL = 'allterraints@gmail.com'
+const EMAIL_RE = /^[^\s@/?#<>]+@[^\s@/?#<>]+\.[^\s@/?#<>]+$/
+
+function parseLeadRecipients(raw?: string): string[] {
+  const list = (raw || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => EMAIL_RE.test(s))
+  return list.length ? list : [DEFAULT_LEAD_EMAIL]
+}
+
+export default function ContactForm({
+  business,
+  data,
+  recipientEmails,
+}: {
+  business: Content['business']
+  data: Content['contact']
+  recipientEmails?: string
+}) {
   const [form, setForm] = useState({ name: '', phone: '', email: '', city: '', service: '', message: '', website: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
   const started = useRef(false)
+
+  useEffect(() => {
+    const onSelectService = (e: Event) => {
+      const value = (e as CustomEvent<string>).detail
+      if (value && data.serviceOptions.includes(value)) {
+        setForm((f) => ({ ...f, service: value }))
+        setErrors((err) => {
+          if (!err.service) return err
+          const next = { ...err }
+          delete next.service
+          return next
+        })
+      }
+    }
+    window.addEventListener('att:select-service', onSelectService)
+    return () => window.removeEventListener('att:select-service', onSelectService)
+  }, [data.serviceOptions])
 
   const validate = () => {
     const e: Record<string, string> = {}
@@ -30,12 +66,62 @@ export default function ContactForm({ business, data }: { business: Content['bus
     if (form.website) return
     setStatus('loading')
     try {
-      const res = await fetch('/api/contact', {
+      const attribution = getAttribution()
+      const recipients = parseLeadRecipients(recipientEmails)
+      const [primaryRecipient, ...ccRecipients] = recipients
+      const cleanEmail = form.email.trim()
+      const hasValidEmail = EMAIL_RE.test(cleanEmail)
+
+      const formSubmitParams = new URLSearchParams()
+      formSubmitParams.append('Name', form.name.trim())
+      formSubmitParams.append('Phone', form.phone.trim())
+      formSubmitParams.append('Email', hasValidEmail ? cleanEmail : 'Not provided')
+      formSubmitParams.append('City / ZIP', form.city.trim())
+      formSubmitParams.append('Service', form.service)
+      formSubmitParams.append('Message', form.message.trim() || 'Not provided')
+      formSubmitParams.append('Channel', adChannel(attribution))
+      if (attribution.device) formSubmitParams.append('Device', attribution.device)
+      if (attribution.utmCampaign) formSubmitParams.append('UTM Campaign', attribution.utmCampaign)
+      if (attribution.utmSource) formSubmitParams.append('UTM Source', attribution.utmSource)
+      if (attribution.utmMedium) formSubmitParams.append('UTM Medium', attribution.utmMedium)
+      if (attribution.utmTerm) formSubmitParams.append('UTM Term', attribution.utmTerm)
+      if (attribution.gclid) formSubmitParams.append('GCLID', attribution.gclid)
+      if (attribution.fbclid) formSubmitParams.append('FBCLID', attribution.fbclid)
+      if (attribution.msclkid) formSubmitParams.append('MSCLKID', attribution.msclkid)
+      if (attribution.landingPage) formSubmitParams.append('Landing Page', attribution.landingPage)
+      formSubmitParams.append('_subject', `New Estimate Request: ${form.service} (${form.city.trim()}) - ${business.company}`)
+      formSubmitParams.append('_captcha', 'false')
+      formSubmitParams.append('_template', 'table')
+      if (hasValidEmail) formSubmitParams.append('_replyto', cleanEmail)
+      if (ccRecipients.length) formSubmitParams.append('_cc', ccRecipients.join(','))
+
+      let formSubmitOk = false
+      const ctrl = new AbortController()
+      const timer = setTimeout(() => ctrl.abort(), 8000)
+      try {
+        const fsRes = await fetch(`https://formsubmit.co/ajax/${primaryRecipient}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Accept: 'application/json',
+          },
+          body: formSubmitParams.toString(),
+          signal: ctrl.signal,
+        })
+        const fsJson = await fsRes.json().catch(() => null)
+        formSubmitOk = fsRes.ok && fsJson?.success !== 'false' && fsJson?.success !== false
+      } catch {
+      } finally {
+        clearTimeout(timer)
+      }
+
+      const apiRes = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, attribution: getAttribution() }),
-      })
-      if (res.ok) {
+        body: JSON.stringify({ ...form, attribution, clientEmailed: formSubmitOk }),
+      }).catch(() => null)
+
+      if (formSubmitOk || apiRes?.ok) {
         track('form_submit', { location: 'contact_form', label: form.service })
         // The thank-you page records the conversion once.
         try { sessionStorage.setItem('lead', form.service) } catch {}
@@ -54,7 +140,7 @@ export default function ContactForm({ business, data }: { business: Content['bus
   }
 
   return (
-    <section id="contact" className="py-14 md:py-20 lg:py-24 bg-[#060E09]" aria-label="Contact form">
+    <section id="contact" className="cv-auto py-14 md:py-20 lg:py-24 bg-[#060E09]" aria-label="Contact form">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="grid lg:grid-cols-5 gap-10 lg:gap-12 items-start">
 

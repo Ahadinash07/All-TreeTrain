@@ -22,9 +22,9 @@ const HELP: Record<string, string> = {
   googleAdsLeadLabel: 'Conversion label for form leads (the part after the slash).',
   googleAdsCallLabel: 'Optional conversion label for phone-number (tel:) clicks.',
   metaPixelId: 'Numbers only',
-  recipientEmails: 'Where leads are sent. Separate several with commas. Empty = server setting.',
+  recipientEmails: 'Where leads are sent. Separate several with commas. Empty = server setting (allterraints@gmail.com).',
   position: 'Which part of the photo stays visible, e.g. 50% 30%',
-  target: 'Section id: home, about, services, gallery, before-after, service-areas, reviews, faq, contact',
+  target: 'Section id: home, about, services, arborist-services, gallery, before-after, service-areas, reviews, faq, contact',
   sideBySide: 'Show two photos next to each other instead of the drag slider.',
 }
 

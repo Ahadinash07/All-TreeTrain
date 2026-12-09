@@ -1,4 +1,3 @@
-'use client'
 import type { Content } from '@/lib/content'
 
 const icons: Record<string, string> = {
@@ -12,7 +11,7 @@ const icons: Record<string, string> = {
 
 export default function WhyChooseUs({ data }: { data: Content['whyChooseUs'] }) {
   return (
-    <section className="section-pad bg-[#F4F1E8]" aria-label="Why choose us">
+    <section className="section-pad cv-auto bg-[#F4F1E8]" aria-label="Why choose us">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         {/* Header */}
         <div className="grid lg:grid-cols-2 gap-12 items-end mb-16">
@@ -32,7 +31,7 @@ export default function WhyChooseUs({ data }: { data: Content['whyChooseUs'] }) 
 
         {/* Grid */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {data.items.map((r, i) => (
+          {data.items.map((r) => (
             <div
               key={r.title}
               className="group bg-white p-8 hover:bg-[#173F2B] transition-colors duration-300 cursor-default"

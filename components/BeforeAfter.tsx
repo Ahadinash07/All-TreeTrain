@@ -61,7 +61,7 @@ export default function BeforeAfter({ data }: { data: Content['beforeAfter'] }) 
   if (!pairs.length) return null
 
   return (
-    <section id="before-after" className="section-pad bg-[#060E09]" aria-label="Before and after tree work">
+    <section id="before-after" className="section-pad cv-auto bg-[#060E09]" aria-label="Before and after tree work">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <Reveal className="mb-10 md:mb-14">
           <div className="eyebrow mb-4">{data.eyebrow}</div>

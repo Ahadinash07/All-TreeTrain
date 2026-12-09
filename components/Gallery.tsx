@@ -23,7 +23,7 @@ export default function Gallery({ data }: { data: Content['gallery'] }) {
   }, [light, step])
 
   return (
-    <section id="gallery" className="section-pad bg-white" aria-label="Our work gallery">
+    <section id="gallery" className="section-pad cv-auto bg-white" aria-label="Our work gallery">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14">
           <div>
